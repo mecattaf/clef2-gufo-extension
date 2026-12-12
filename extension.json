@@ -39,8 +39,12 @@
   ],
   "targets": {
     "gufo_clef2": {"requires": []},
-    "gufo_clef2_hip": {"requires": ["hip"]}
+    "gufo_clef2_hip": {"requires": ["hip"]},
+    "clef2_protocol_test": {"requires": ["linux", "testing"], "role": "test"}
   },
+  "tests": [
+    {"target": "clef2_protocol_test", "ctest": "clef2\\.protocol"}
+  ],
   "licenses": [
     "LICENSE",
     "NOTICE",
