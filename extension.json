@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "name": "clef2",
+  "version": "0.1.0",
+  "api_version": ">= 0.3.76",
+  "entry": "clef2_register",
+  "registration_target": "gufo_clef2",
+  "depends": ["qwen4_35b_a3b"],
+  "platforms": ["linux"],
+  "providers": [
+    {
+      "id": "clef2",
+      "capability": "decision",
+      "keys": ["manifest:clef-2"],
+      "model_ids": ["clef-2"],
+      "target": "gufo_clef2_hip",
+      "entry": "clef2_provider_register",
+      "serving": {"hip": true}
+    }
+  ],
+  "models": [
+    {
+      "id": "clef-2",
+      "provider": "clef2",
+      "license": "apache-2.0",
+      "description": "Cloudflare Clef-2 decision model (Qwen4 MoE trunk and joint schema head) from the original release files",
+      "components": [
+        {
+          "role": "weights",
+          "option": "--model",
+          "install": "required",
+          "entry": ".",
+          "source": {"hf": "Cloudflare/clef-2", "revision": "0fe0dd34811ce7402715d7f37ea48ae3147394df"},
+          "include": ["model-*.safetensors", "model.safetensors.index.json", "config.json", "joint_head.safetensors", "joint_head_config.json", "tiktoken.model", "tokenizer_config.json", "LICENSE"],
+          "exclude": ["*.py"]
+        }
+      ]
+    }
+  ],
+  "targets": {
+    "gufo_clef2": {"requires": []},
+    "gufo_clef2_hip": {"requires": ["hip"]}
+  },
+  "licenses": [
+    "LICENSE",
+    "NOTICE",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSES/Apache-2.0.txt",
+    "LICENSES/reax-engine.txt"
+  ],
+  "production_paths": {
+    "include": ["src/", "extension.*"],
+    "exclude": ["tests/", "docs/", "tools/", "cmake/clef2_tests.cmake", "cmake/tests_*.cmake"]
+  },
+  "docs": {
+    "title": "Clef-2",
+    "inputs": "The official Cloudflare/clef-2 release files (BF16 safetensors trunk, joint head); SystemOne decision requests",
+    "guide": "docs/QUALITY.md"
+  }
+}

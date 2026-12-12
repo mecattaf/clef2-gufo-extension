@@ -1,0 +1,15 @@
+Clef-2 is a decision model made by Cloudflare. Its weights, its joint schema head
+and the reference code that this extension reproduces (joint_schema_model.py and the
+tokenizer and prompt code) are released by Cloudflare under the Apache-2.0 licence
+as Cloudflare/clef-2. The weights are not redistributed here; they are downloaded
+from Hugging Face at the pinned revision named in extension.json.
+
+The trunk is a fine-tune of a Qwen4 mixture-of-experts backbone (Qwen4-35B-A3B) by
+the Qwen team (Alibaba Cloud). The Qwen4 engine is the Gufo host's shared engine,
+reached through Gufo's public extension headers; it is not copied here.
+
+src/json_python.cpp and src/common/{q8_quantize,safetensors_files}.* are copied
+from mecattaf/reax-gufo-extension at v0.1.0 (see src/VENDORED.md), MIT.
+
+This extension is an independent port. It is not made, endorsed or supported by
+Cloudflare, the Qwen team or the Gufo project.
