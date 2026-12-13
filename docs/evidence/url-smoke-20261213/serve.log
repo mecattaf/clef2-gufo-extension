@@ -1,0 +1,10 @@
+2026-12-13 05:17:40 [INFO] [gpu] event=queue_budget kind=decision observed=0 budget=8 expected_max=5 cap=runtime
+2026-12-13 05:17:40 [INFO] [loader] event=load_started kind=decision artifact=<model-dir> rss_mib=134 host_available_mib=94305
+2026-12-13 05:18:33 [INFO] [loader] event=load_completed kind=decision elapsed_ms=52524 monotonic_us=17061271232 model=clef-2 context_tokens=8192 rss_mib=1938 host_available_mib=52030 gpu_device_used_mib=47539 gpu_device_total_mib=131072 state_reserved_mib=340 state_mapped_mib=20 state_pooled_mib=290 state_outstanding_mib=30
+2026-12-13 05:18:33 [INFO] [server] event=listening monotonic_us=17061275265 address=http://127.0.0.1:18142 max_connections=16 max_body_bytes=8388608
+2026-12-13 05:18:33 [INFO] [http] request=r2 event=received method=GET path=/v1/models body_bytes=0
+2026-12-13 05:18:33 [INFO] [http] request=r2 event=completed method=GET path=/v1/models status=200 duration_ms=0.2 outcome=completed rss_mib=1942 host_available_mib=52105
+2026-12-13 05:18:33 [INFO] [http] request=r3 event=received method=POST path=/v1/systemone body_bytes=528
+clef2: tokens=260 trunk=8.007s head=0.189s
+2026-12-13 05:18:42 [INFO] [http] request=r3 event=completed method=POST path=/v1/systemone status=200 duration_ms=8205.9 outcome=completed rss_mib=2004 host_available_mib=52073
+2026-12-13 05:18:42 [INFO] [server] event=shutdown_requested signal=15

@@ -1,0 +1,10 @@
+{
+ "step": "clef2-url-smoke",
+ "rc": 0,
+ "started": "2026-12-13T04:01:36Z",
+ "ended": "2026-12-13T04:18:43Z",
+ "peak_gtt": 42340982784,
+ "min_avail_kib": 31892476,
+ "contention": false,
+ "note": "payload finished"
+}

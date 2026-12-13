@@ -1,0 +1,56 @@
+WARNING: https://github.com/mecattaf/clef2-gufo-extension@08fa09cb54ae7773e562aa190ea5de4f77d4ea24 has not been validated by the Gufo maintainers.
+It may contain malicious code, which runs while it builds and in every
+gufo command that loads it. Review the source before continuing.
+loading initial cache file <work>/sdk/gufo-0.41.0-sdk/lib/gufo/sdk/profile.cmake
+-- The C compiler identification is GNU 16.2.0
+-- The CXX compiler identification is GNU 16.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /nix/store/r5ri78axx1qggkjq3vawywlzglg70b5w-gcc-wrapper-16.2.0/bin/gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /nix/store/r5ri78axx1qggkjq3vawywlzglg70b5w-gcc-wrapper-16.2.0/bin/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Found ICU: /nix/store/i8jf1bw06qbvb9w7apkz1zy796fnyizw-icu4c-78.3-dev/include (found version "78.3") found components: uc i18n
+-- gufo: unshipped discovered extension clef2
+-- gufo: extension mode=discovery; included=[clef2]; excluded=[]
+-- The HIP compiler identification is Clang 24.0.0
+-- Detecting HIP compiler ABI info
+-- Detecting HIP compiler ABI info - done
+-- Check for working HIP compiler: /nix/store/92bpbb2rmrkszhw83x63x7qzj9jsz324-rocm-toolchain/bin/clang - skipped
+-- Detecting HIP compile features
+-- Detecting HIP compile features - done
+-- Configuring done (2.7s)
+-- Generating done (0.0s)
+-- Build files have been written to: <url-store>/store/.staging/build
+[0/2] Re-checking globbed directories...
+[1/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2.dir<staged-source>/src/common/q8_quantize.cpp.o
+[2/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2.dir<staged-source>/src/trunk/ngram_extents.cpp.o
+[3/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2.dir<staged-source>/src/json_python.cpp.o
+[4/23] Building HIP object extensions/build/clef2/build/CMakeFiles/gufo_clef2_hip.dir<staged-source>/src/head/kernels.hip.cpp.o
+[5/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2.dir<staged-source>/src/protocol/request.cpp.o
+[6/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2_hip.dir<staged-source>/src/trunk/stages.cpp.o
+[7/23] Building CXX object CMakeFiles/gufo_ext_module_clef2.dir/extensions/gufo_ext_module_clef2/module.cpp.o
+[8/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2_hip.dir<staged-source>/src/head/head.cpp.o
+[9/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2_hip.dir<staged-source>/src/runner.cpp.o
+[10/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2.dir<staged-source>/src/protocol/answers.cpp.o
+[11/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2.dir<staged-source>/src/protocol/tokenizer.cpp.o
+[12/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2.dir<staged-source>/src/extension.cpp.o
+[13/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2_hip.dir<staged-source>/src/provider.cpp.o
+[14/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2_hip.dir<staged-source>/src/trunk/trunk.cpp.o
+[15/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2.dir<staged-source>/src/head/weights.cpp.o
+[16/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2.dir<staged-source>/src/trunk/tensor_map.cpp.o
+[17/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2.dir<staged-source>/src/protocol/encode.cpp.o
+[18/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2.dir<staged-source>/src/common/safetensors_files.cpp.o
+[19/23] Building CXX object extensions/build/clef2/build/CMakeFiles/gufo_clef2.dir<staged-source>/src/trunk/weight_source.cpp.o
+[20/23] Linking CXX static library extensions/build/clef2/build/libgufo_clef2.a
+[21/23] Linking HIP static library extensions/build/clef2/build/libgufo_clef2_hip.a
+[22/23] Linking HIP shared module extension-modules/gufo-ext-clef2.so
+Installed clef2 0.1.0 (https://github.com/mecattaf/clef2-gufo-extension@08fa09cb54ae7773e562aa190ea5de4f77d4ea24)
+install rc=0 seconds=9 warnings=1

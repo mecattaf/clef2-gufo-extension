@@ -1,0 +1,6 @@
+job clef2-url-smoke start 2026-12-13T04:01:36Z lane=gpu payload=<checkout>/tools/kit/clef2-url-smoke.sh max=900 need=64GiB wait=3600s
+waiting: the lane is in use (04:01:56Z)
+admitted: slot=gpu need=64GiB running cpu jobs=38GiB device share=0GiB at 04:16:41Z
+decide rc=0 seconds=59.4
+ready=1 after 53.1 s
+post http=200 seconds=8.2

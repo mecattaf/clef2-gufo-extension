@@ -1,0 +1,1 @@
+{"object":"list","data":[{"id":"clef-2","object":"model","created":1797135513,"owned_by":"gufo","capability":"decision","architecture":{"input_modalities":["text"]}},{"id":"Cloudflare/clef-2","object":"model","created":1797135513,"owned_by":"gufo","capability":"decision","architecture":{"input_modalities":["text"]}}]}

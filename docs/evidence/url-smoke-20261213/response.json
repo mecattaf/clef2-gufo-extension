@@ -1,0 +1,1 @@
+{"model":"clef-2","answers":{"status":{"type":"choice","choice":"overdue","confidence":0.9977,"probabilities":{"paid":0.0013,"overdue":0.9977,"draft":0.001}},"large":{"type":"noul","noul":0.9985}},"usage":{"input_tokens":260,"output_tokens":0}}

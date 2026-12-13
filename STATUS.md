@@ -41,6 +41,17 @@ Finding: the per-position hidden cosine pattern (1.000 at positions 0-2, then ~0
 spread, not a device fault: BF16-autocast reference disagrees with itself across prompt lengths (cos 0.828 on a shared
 prefix), f32 reference 0.998, device bit-identical. Decision: file with G3 max bound stated as not met (NIGHT-RULES a).
 
+## 0b. Filed, 2026-12-13
+
+- Public repo `mecattaf/clef2-gufo-extension`: single scrubbed commit `08fa09cb54ae7773e562aa190ea5de4f77d4ea24`,
+  tag `v0.1.0`, digest `sha256:be74d0ab00911538de814dd635a3576b599990dcf9b533a7a88d401800442574` (clean clone).
+  This development history is the private repo `development repository` (renamed); worktree remotes point there.
+- Install by URL into an empty store: rc 0, 9 s; kit job `clef2-url-smoke-20261213T040136Z`: decide rc 0, serve POST 200
+  (receipts in `docs/evidence/url-smoke-20261213/`).
+- Registry PR https://github.com/gufo-org/gufo-extension/pull/89 (author mecattaf), branch `add-clef2-0.1.0` of the fork,
+  worktree `/tmp/extension-work/wt/registry-clef2`; `registry.py check` and `verify clef2` pass.
+- Device time used tonight: 4 min 10 s (clef2-all) + 2 min 2 s (clef2-url-smoke).
+
 ## 1. Build and tests (measured this round)
 
 Tree: branch `main` = merge of `provider` (protocol, head, trunk, provider), `goldens` and `reference`.
