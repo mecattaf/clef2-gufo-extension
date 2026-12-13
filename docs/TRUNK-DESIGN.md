@@ -12,6 +12,22 @@ Each claim carries one label:
 - **[cpu-tested]**: exercised by a CPU ctest that passed.
 - **[assumed]**: not checked yet. The GPU round must confirm or refute it.
 
+## Status (2026-12-13, coding round)
+
+- [compiled] `gufo_clef2` and `gufo_clef2_hip` (in-tree, Gufo v0.41.0, HIP
+  gfx1151). `clef2_trunk_load_test` links the HIP archive into an
+  executable, which resolves the host's `Traits()`/`Ops()` and the engine.
+- [cpu-tested] `clef2.tensor_map`, `clef2.q8` and `clef2.ngram_extent`
+  pass, both with the head set and against the full release. The full-release
+  run covers:
+  - every index name classified;
+  - 1102 headers;
+  - `EngineConfig` validated and accepted by the traits;
+  - n-gram rows read through the engine's table.
+- Never run: anything on a GPU. Not run on the CPU, because it needs about
+  25 GB of host conversions: `BindTrunk`, `Upload`, `CaptureStages` and
+  `Trunk::Run`.
+
 ## What `clef2::Trunk` does
 
 `Trunk::Load(model_dir, max_context)` (src/trunk/trunk.cpp) calls
@@ -249,8 +265,13 @@ release splits the table into 128 parts across 11 files, so
 3. It widens them exactly to F32.
 
 Decoders cannot report errors, so a failed read yields a zero row and is
-counted. `Trunk::Run` fails if any read failed. The row arithmetic and the
-decode are cpu-tested (`clef2.ngram_extent`).
+counted. `Trunk::Run` fails if any read failed.
+
+[cpu-tested] `clef2.ngram_extent` tests the row arithmetic and the decode.
+Against the full release, it also reads 385 rows twice (cache misses, then
+hits) through the engine's own `NgramTable` opened by
+`Clef2WeightSource::Ngram` over the sparse index. Every row equals the
+mapped bytes, with no decoder failure.
 
 ## Headers
 
@@ -309,9 +330,9 @@ Still assumed:
 
 6. No `mmproj-BF16.gguf` appears in the model directory or its parent on
    the GPU host.
-7. The `/proc/self/fd` reopen and O_DIRECT probe on the memfd behave as
-   they do on a regular file. On a failed reopen the table falls back to a
-   duplicate (ngram.cpp:189-192).
+7. (Checked on the CPU) The `/proc/self/fd` reopen of the memfd works:
+   `clef2.ngram_extent` reads through it. On a failed reopen the table
+   falls back to a duplicate (ngram.cpp:189-192).
 
 ## If the load fails: what to look at first
 

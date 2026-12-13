@@ -18,6 +18,7 @@
 #include "common/safetensors_files.hpp"
 #include "trunk/ngram_extents.hpp"
 #include "trunk/tensor_map.hpp"
+#include "trunk/weight_source.hpp"
 
 namespace {
 
@@ -193,6 +194,46 @@ void Release(const std::filesystem::path& dir) {
   }
   std::printf("clef2.ngram_extent: release table %llu rows in %zu parts; %zu rows read\n",
               static_cast<unsigned long long>(extents.Rows()), extents.Parts().size(), read);
+
+  // The engine's own table over the weight source's sparse index file:
+  // NgramTable::OpenEncoded reads row_bytes from the memfd (zeros) and the
+  // decoder reads the real row from its part file. Rows through the table
+  // must equal rows through the mapping, and no read may fail.
+  tr::Clef2WeightSource source;
+  Check(source.Open(dir.string(), "", &error), "weight source open: " + error);
+  const auto config = tr::EngineConfig(text, &st, &error);
+  Check(config.has_value(), "engine Config: " + error);
+  if (!config) return;
+  gufo::models::qwen4exp::ModelWeights weights;
+  weights.config = *config;
+  auto table = source.Ngram(weights, &error);
+  Check(table != nullptr, "NgramTable::OpenEncoded: " + error);
+  if (!table) return;
+  std::vector<std::uint32_t> rows;
+  for (const auto& p : extents.Parts()) {
+    rows.push_back(static_cast<std::uint32_t>(p.first_row));
+    rows.push_back(static_cast<std::uint32_t>(p.first_row + p.rows / 2));
+    rows.push_back(static_cast<std::uint32_t>(p.first_row + p.rows - 1));
+  }
+  rows.push_back(static_cast<std::uint32_t>(config->ple_rows - 1));
+  const std::uint32_t dim = text.PleHeadDim();
+  for (int pass = 0; pass < 2; ++pass) {  // the second pass hits the table's cache
+    std::vector<float> out(rows.size() * dim, -1.0F);
+    Check(table->Read(rows, out), "NgramTable::Read pass " + std::to_string(pass));
+    std::size_t same = 0;
+    for (std::size_t i = 0; i < rows.size(); ++i) {
+      tr::NgramExtents::Location at;
+      if (!extents.Locate(rows[i], &at)) continue;
+      std::vector<float> mapped(dim);
+      tr::DecodeBf16Row(st.ShardAt(at.file).data + at.offset, dim, mapped.data());
+      same += std::memcmp(mapped.data(), out.data() + i * dim, dim * 4) == 0 ? 1 : 0;
+    }
+    Check(same == rows.size(), "table rows equal mapped rows (" + std::to_string(same) + "/" +
+                                   std::to_string(rows.size()) + ", pass " + std::to_string(pass) + ")");
+  }
+  Check(source.TakeNgramReadFailures() == 0, "n-gram decoder read failures");
+  std::printf("clef2.ngram_extent: NgramTable::OpenEncoded over the sparse index: %zu rows x 2 passes match\n",
+              rows.size());
 }
 
 }  // namespace
