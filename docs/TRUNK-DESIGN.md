@@ -279,20 +279,34 @@ Everything the trunk includes from Gufo:
   `gufo::qwen4_35b_a3b_hip`). If an SDK build stops exporting them, the
   fallback is the plan's: vendor the two definitions.
 
-## Assumptions the GPU round must check
+## Layout facts read from the Hugging Face reference, and the assumptions left
 
-1. HF linear-attention value heads are grouped (value head v belongs to key
-   head v / (V/K)). If they are already tiled, `ValueHeadOrder` must become
-   the identity.
-2. `experts.gate_up_proj` is [gate; up] along dim 1 (gate first), not
-   interleaved.
-3. `q_proj` rows are per head [q (256) | gate (256)], the GGUF layout the
-   engine reads.
-4. RMSNorm gammas other than `linear_attn.norm` are zero-centred, hence the
-   (1 + w) fold. `clef2.tensor_map` prints their means when the shards are
-   present.
-5. The 128 n-gram parts, concatenated in index order, are the table that the
-   hash offsets address.
+Items 1 to 5 were assumptions in the first draft. They were then read in
+the Hugging Face reference implementation of this architecture,
+`transformers` 5.17.0 `models/qwen4_exp/modeling_qwen4_exp.py` [read]. The
+GPU round still has to confirm the numerics.
+
+1. The linear-attention value heads are grouped: q and k are
+   `repeat_interleave`d by V/K (modeling_qwen4_exp.py:582-584), so value
+   head v reads key head v / (V/K). The engine reads value head h with key
+   head h % K (reference.cpp:284), so the `ValueHeadOrder` reorder applies.
+2. `experts.gate_up_proj` is [gate; up]: `linear(x, gate_up_proj[e]).chunk(2, dim=-1)`
+   (:951).
+3. `q_proj` output is viewed as [heads, 2 × head_dim] and chunked into
+   q | gate per head (:867-868). That is the layout the engine reads.
+4. `Qwen4ExpTextRMSNorm` multiplies by (1 + w) (:171): q/k_norm, the indexer
+   q/k_layernorm, hc_norm, and the PLE norm_key/query/conv (:690-691,
+   :843-844, :1009, :1204-1206). `linear_attn.norm` is `RMSNormGated`,
+   which multiplies by w (:180-194). So the fold applies to all of them
+   except `linear_attn.norm`.
+5. The table is `torch.cat` of `ngram_embedding.shard_*` along dim 0
+   (conversion_mapping.py:1826-1828). The reverse op is
+   `Chunk(split_ngram_parts)`, so shard i is the i-th row block. The PLE
+   module applies at `layer_idx + 1 in ple_layer_ids` (:1268); that is the
+   1-based reading above.
+
+Still assumed:
+
 6. No `mmproj-BF16.gguf` appears in the model directory or its parent on
    the GPU host.
 7. The `/proc/self/fd` reopen and O_DIRECT probe on the memfd behave as
@@ -310,8 +324,11 @@ The error string `Trunk::Load` returns names the stage.
 - "encoded tensor … is only supported on a stage-run projection": a
   `format_state` leaked onto a non-projection. Only `output` may carry one.
 - n-gram errors: `Clef2WeightSource::Ngram` and the shard paths.
-- Wrong hidden states with a clean load: assumptions 1 to 4 above, in that
-  order.
+- Wrong hidden states with a clean load: look at the conversions in
+  weight_source.cpp in this order: value-head reorder (DeltaNet), (1 + w)
+  fold, gate/up split, then `Trunk::Run`'s n-gram read-failure count. The
+  layouts were read from the HF reference (above), but the reorders have
+  never run against device kernels.
 
 ## Deviations from the plan
 
