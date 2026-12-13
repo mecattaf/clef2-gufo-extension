@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Official JointSchemaHead goldens (requests 1, 3, 5) and the head tensor contract.
 
 Writes tests/fixtures/head/<id>.safetensors and tests/fixtures/head-tensors.json.

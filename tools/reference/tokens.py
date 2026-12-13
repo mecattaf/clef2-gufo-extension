@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Write tests/fixtures/tokens.json from the OFFICIAL tokenizer and encode_record.
 
 Needs CLEF2_HEAD_DIR (the head file set). Usage: tokens.py [--out DIR]

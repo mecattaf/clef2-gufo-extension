@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Owner: clef2-head. Test targets and ctest entries of this area (see clef2_tests.cmake for the helpers).
 set(_clef2_head_runtime gufo_ext_runtime gufo_ext_core)
 

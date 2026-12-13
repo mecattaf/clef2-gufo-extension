@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Clef-2 tests: extension targets with role "test", registered with ctest.
 #
 #   ctest -L clef2 -LE gpu      every CPU test

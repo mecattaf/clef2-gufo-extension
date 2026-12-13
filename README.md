@@ -1,3 +1,134 @@
-# Clef-2 Gufo extension
+# Clef-2 for Gufo
 
-Stub. Written by the integrate package.
+A [Gufo](https://github.com/gufo-org/gufo) extension that runs Cloudflare's
+[Clef-2](https://huggingface.co/Cloudflare/clef-2) decision model on the GPU of AMD Strix Halo
+(gfx1151) and serves it through Gufo's decision API (`gufo decide`, `gufo serve decision`,
+`POST /v1/systemone`).
+
+Clef-2 reads a JSON state and a set of typed questions (Choice, Noul, Score) and returns one
+answer per question with probabilities. The trunk is a fine-tuned Qwen4 mixture-of-experts model;
+a 109-million-parameter joint schema head scores the options of every question at once.
+
+This is an independent port. It is not made, endorsed or supported by Cloudflare, the Qwen team or
+the Gufo project.
+
+> **Status.** Version 0.1.0. What was measured and what was not is in [docs/QUALITY.md](docs/QUALITY.md).
+> Only Linux x86-64 with gfx1151 and Gufo 0.41.0 (extension API 0.3.76) is targeted. Text only.
+
+## Weights
+
+The official release files (`Cloudflare/clef-2`, revision `0fe0dd34811ce7402715d7f37ea48ae3147394df`,
+Apache-2.0) are used as published; nothing is re-hosted or converted on disk. At load, the trunk's
+routed-expert and mixer matrices are quantized to Q8_0 and the dense projections to F16 by the Gufo
+engine; the n-gram embedding table stays BF16 on disk and is read row by row; the joint head runs in
+float32. The pinned file list and SHA-256 sums are in `models.lock.json`.
+
+## Install
+
+```sh
+gufo extension install https://github.com/mecattaf/clef2-gufo-extension@<commit> --yes
+gufo model install clef-2
+```
+
+The extension builds a HIP module on install. The model install downloads about 114 GB from Hugging
+Face (resumable, pinned by revision and SHA-256).
+
+## Use
+
+```sh
+gufo decide --model <model-directory> --request request.json
+gufo serve decision --model <model-directory>
+```
+
+`<model-directory>` is the directory `gufo model install` reports for `clef-2`. Options:
+`--clef2-context N` (longest prompt in tokens, default 16384, the official limit) and
+`--clef2-max-state-tokens N`.
+
+Request (`request.json`, also sent as the body of `POST /v1/systemone`):
+
+```json
+{
+  "model": "Cloudflare/clef-2",
+  "state": {
+    "invoice": {
+      "vendor": "Acme",
+      "total": 1250.0,
+      "currency": "USD",
+      "status": "overdue"
+    }
+  },
+  "questions": {
+    "status": {
+      "type": "choice",
+      "instructions": "What is the invoice status?",
+      "criteria": {
+        "paid": "Invoice is paid.",
+        "overdue": "Invoice is past due.",
+        "draft": "Not sent."
+      }
+    },
+    "large": {
+      "type": "noul",
+      "instructions": "Is the total above 1000 USD?"
+    }
+  }
+}
+```
+
+Response:
+
+```json
+{
+  "model": "Cloudflare/clef-2",
+  "answers": {
+    "status": {
+      "type": "choice",
+      "choice": "overdue",
+      "confidence": 0.998,
+      "probabilities": {
+        "paid": 0.0012,
+        "overdue": 0.998,
+        "draft": 0.0008
+      }
+    },
+    "large": {
+      "type": "noul",
+      "noul": 0.9985
+    }
+  },
+  "usage": {
+    "input_tokens": 260,
+    "output_tokens": 0
+  }
+}
+```
+
+Request and response follow Clef-2's own `systemone()` format, key order and number spelling included.
+A choice answer carries `choice`, `confidence` and `probabilities`; a noul answer carries one number;
+a score answer carries `score` (the expected value), `confidence`, `legend` and `probabilities`. Invalid requests come back as an error
+for that request; nothing is answered partially.
+
+## Limits
+
+- Text only. Images and video are rejected with an error: the vision tower is not loaded.
+- **One decode pass per input token.** Gufo 0.41.0 has no hook for the final hidden state of every prompt
+  position, so the trunk is run one token per pass and the hidden row is taken from the output head's input.
+  A request costs about its token count times the decode step (tens of milliseconds per token expected, not
+  yet measured): a few hundred tokens take seconds, a 16,384-token prompt minutes.
+- One request at a time per process.
+- Memory: about 39 GB on the device after load, about 25 GB of host memory during load, about 64 GB at the peak.
+  Nothing else large may be resident in the 128 GB of shared memory while it loads.
+- No CPU provider. The extension registers a HIP provider only.
+- No speculative decoding, no multi-token prediction, no batching.
+
+## Build requirements
+
+ROCm HIP and hipBLAS (imported targets `hip::host` and `roc::hipblas`) and the Gufo SDK that provides the
+Qwen4 engine's public family headers (`gufo/ext/families/qwen/models/flash_next/`, listed in
+[docs/HEADERS.md](docs/HEADERS.md)); `extension.cmake` checks for them at configure time and says so if they
+are missing. The trunk depends on the host module `qwen4_35b_a3b`.
+
+## Licences
+
+MIT for this extension's own code (`LICENSE`). Third-party material and credits: `NOTICE`,
+`THIRD_PARTY_NOTICES.md`, `LICENSES/`.

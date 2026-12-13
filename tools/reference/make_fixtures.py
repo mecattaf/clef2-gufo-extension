@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Write tests/fixtures/requests.json: eight text-only SystemOne request bodies.
 
 Pure Python, no model files needed. Usage: make_fixtures.py [--out DIR]

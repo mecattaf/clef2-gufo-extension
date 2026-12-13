@@ -17,7 +17,7 @@ Environment used for the committed fixtures: Python 3.x venv with torch 2.14.1
     export CLEF2_HEAD_DIR=/path/to/head-file-set
     export CLEF2_PYTHON=/path/to/venv/bin/python
     tools/reference/run_all.sh                 # rewrites tests/fixtures, prints sha256s
-    tools/reference/run_all.sh --out /tmp/x    # same into another directory
+    tools/reference/run_all.sh --out /path/to/out   # same into another directory
 
 Or one by one, from `tools/reference/` and in this order:
 
@@ -130,25 +130,9 @@ for the mapped weights. The offload folder stayed at 0 MiB.
 | mixed-ten | 868 | 14.2 |
 | long-text | 1523 | 34.2 |
 
-## Stage B launch (development host)
+## Stage B launch
 
-The job used to make the committed reference: a CPU-lane job of the GPU kit. It
-declared 44 GiB, the estimate for the resident table, and capped the scope at
-56 GiB. With the mapped table, about 12 GiB and `MemoryMax=16G` should do: that is
-2 GiB anonymous memory plus page cache. This lower figure has not been run. Stage
-the payload, then launch it from the storage host in the background:
-
-    W=/var/tmp/extension-tests; K=$W/gpu-kit
-    rsync -a --exclude .git ./ compute-host:$W/clef2-reference/
-    ssh compute-host cp $W/clef2-reference/tools/reference/clef2-ref.payload.sh $K/payloads/clef2-ref.sh
-    remote-exec compute-host --cwd $W -- systemd-run --user --scope -q -p MemoryMax=56G -p MemorySwapMax=0 -- \
-      runtime-test -- env LANE=cpu WAIT=3600 \
-      CLEF2_MODEL_DIR=/opt/models/weights/gufoext-clef-2 \
-      bash --noprofile --norc $K/gpu_job.sh clef2-ref $K/payloads/clef2-ref.sh 3300 44
-
-Exit 75 or 76: the lane was busy or memory was short; retry a few minutes later.
-The result is `$W/data/clef2-ref` (written as `clef2-ref.partial`, renamed on
-success). The kit output directory `$K/out/clef2-ref-<utc>/` holds
-`reference.log` and a copy of `manifest.json`. Copy the repository fixtures with
-
-    rsync -a compute-host:$W/data/clef2-ref/fixtures/reference/ tests/fixtures/reference/
+The capture is a CPU-only job: `clef2-ref.payload.sh` takes an output directory as `$1` and reads
+`CLEF2_MODEL_DIR` (the release snapshot), the repository checkout (`CLEF2_SRC`) and a Python with CPU torch
+and a transformers 5.26 overlay. The development notes of the repository (not part of a release) hold the
+launch line, the memory declaration and the measured figures.

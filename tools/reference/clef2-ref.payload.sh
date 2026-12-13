@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # lane: cpu
 # SPDX-License-Identifier: MIT
-# GPU-kit payload: the Clef-2 Stage B reference (Cloudflare's code on the unmodified BF16 release, CPU only,
+# Kit payload: the Clef-2 Stage B reference (Cloudflare's code on the unmodified BF16 release, CPU only,
 # disk offload from the original safetensors, n-gram table memory-mapped). A CPU-lane job; it never opens
 # the GPU or the NPU. $1 = kit output dir. Launch line: tools/reference/README.md ("Stage B").
-# Environment (defaults derived from the kit location: <W>/gpu-kit/payloads/<this file>):
+# Environment (defaults derived from the kit location: <W>/<kit>/payloads/<this file>):
 #   CLEF2_SRC       repository checkout holding tools/reference and tests/fixtures (default <W>/clef2-reference)
 #   CLEF2_MODEL_DIR release snapshot directory (required)
 #   CLEF2_REF_OUT   result directory (default <W>/data/clef2-ref); written as <out>.partial, renamed when complete

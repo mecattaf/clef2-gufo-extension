@@ -115,7 +115,7 @@ all-rows path, so prefill-width passes cannot be used for capture.
 `Clef2WeightSource::VisionPath` returns `<dir>/config.json`.
 `Encoder::Open` looks for `mmproj-BF16.gguf` in the parent of that path
 and one level above it (vision/encoder.hip:600-613) [read]. Neither
-`<dir>` nor `/opt/models/weights` holds one (checked on the build host),
+`<dir>` nor its parent holds one (checked on the build host),
 so the vision tower stays unloaded and `Open` returns null, which Load
 accepts.
 
@@ -218,7 +218,7 @@ PLE integer tensors (`EngineConfig`). It is then checked by
 ## Memory plan
 
 These are byte counts from the release's shapes (GB = 10^9 bytes).
-Strix Halo GPU memory is system memory, so device and host share 128 GB.
+The Halo GPU memory is system memory, so device and host share 128 GB.
 
 Device (resident while loaded):
 

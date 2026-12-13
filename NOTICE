@@ -9,7 +9,18 @@ the Qwen team (Alibaba Cloud). The Qwen4 engine is the Gufo host's shared engine
 reached through Gufo's public extension headers; it is not copied here.
 
 src/json_python.cpp and src/common/{q8_quantize,safetensors_files}.* are copied
-from mecattaf/reax-gufo-extension at v0.1.0 (see src/VENDORED.md), MIT.
+from mecattaf/reax-gufo-extension at v0.1.0 (see src/VENDORED.md), MIT. That
+extension's engine carries its own licence text in LICENSES/reax-engine.txt.
+
+The weight conversions of src/trunk/ (norm fold, value-head order, state decay,
+indexer split) follow gufo-org/qwen38-flash-next-exl3-gufo-extension 0.1.3 (MIT),
+which reads the same Hugging Face layout for the same engine. The Q8_0 block
+format is ggml's. No file of codibre/qwen4moe_flavors_gufo_extension was copied.
+
+src/protocol/ and src/head/ were written from Cloudflare's joint_schema_model.py,
+tokenization_qwen4.py and encoding_qwen4.py (Apache-2.0): the prompt layout,
+the span rules, the head's architecture and the response format are theirs.
+The Gufo host and its public extension headers are MIT.
 
 This extension is an independent port. It is not made, endorsed or supported by
 Cloudflare, the Qwen team or the Gufo project.

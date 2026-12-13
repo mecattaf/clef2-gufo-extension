@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Owner: clef2-provider. Test targets and ctest entries of this area (see clef2_tests.cmake for the helpers).
 # GPU only; never run in the coding round. Both executables need the HIP provider library.
 if(NOT TARGET gufo_clef2_hip)

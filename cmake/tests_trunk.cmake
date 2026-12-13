@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Owner: clef2-trunk. Test targets and ctest entries of this area (see clef2_tests.cmake for the helpers).
 #
 #   clef2.tensor_map    every name of model.safetensors.index.json is bound, an

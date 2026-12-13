@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Write tests/fixtures/answers.json: seeded logits, official softmax and systemone_answer.
 
 Logits are float32 normal(0, 2) from one torch.Generator seeded 20261213, drawn

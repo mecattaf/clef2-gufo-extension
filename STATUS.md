@@ -1,14 +1,115 @@
 # Status
 
-Scaffold only: interface headers with stubs that return "not implemented".
+Development-only (names hosts and paths; left out of the published commit, see RECIPES.md section 5).
+State at the end of the integration round, 2026-12-13.
 
-- Configure and build (both targets, HIP enabled) against the Gufo 0.41.0 in-tree build: green.
-  `gufo_clef2` and `gufo_clef2_hip` link the host exports `gufo::qwen4_35b_a3b` and
-  `gufo::qwen4_35b_a3b_hip` without error at configure and at link.
-- No tests are registered yet; the per-area files `cmake/tests_*.cmake` are empty.
-- Not run: everything on a device.
+**First lines for the hardware agent.** The trunk is NOT `blocked-hidden` (the capture route is written and compiled).
+The reference is NOT `waiting-weights`: it is captured (8 requests, 23 questions) at
+`/var/tmp/extension-tests/data/clef2-ref` and in `tests/fixtures/reference/`. The full release is staged on compute-host
+(`tools/kit/check-release.sh` says `OK: 50 files`). Nothing has run on the GPU. Do these, in order:
 
-## Trunk: hidden-state capture decision (clef2-trunk, read from Gufo v0.41.0 @06aea4c source)
+1. Check `gpu-kit/STOP`; `df -h /nix` >= 40 GB; rsync the worktree to `$EXT`; rebuild if the tree changed (RECIPES 1-2).
+2. `tools/kit/install-module.sh` under the build lock (the device payloads use the installed module; measured to build).
+3. Warm the weights, then kit job `clef2-load-smoke` (90 GiB, 1800 s). If it fails, `clef2_trunk_load_test`
+   first (docs/TRUNK-DESIGN.md "If the load fails: what to look at first").
+4. `clef2-parity` (90 GiB, 3000 s), then `clef2-serve` (90 GiB, 1500 s). Fill docs/QUALITY.md section 4 from the receipts.
+5. For G3, `clef2_parity` compares against the reference `logits` (BF16 head). The device runs the float32 head,
+   which differs from that by up to 0.049 in logit; if the probability gate is tight, compare against the
+   `logits_f32_head` field of `tests/fixtures/reference/*.json` and say so in QUALITY.
+
+## 1. Build and tests (measured this round)
+
+Tree: branch `main` = merge of `provider` (protocol, head, trunk, provider), `goldens` and `reference`.
+Build: fresh build dir `clef2-gufo-extension.build`, `-j24` under `build.lock`, MemoryMax=32G, kit STOP absent, `/nix` 68 GB free.
+Configure and build of every manifest target (11, HIP gfx1151): `build status=0 in 76 s`, scope peak 6.7 GB.
+`gufo extension install` of the tree into an empty store with the deployed Gufo 0.41.0 SDK: installed (sha256 20ba386c7633).
+
+CPU ctests (`ctest -R '^clef2\.' -LE 'gpu|hip|npu'`, `ref.lock`, `runtime-test`, MemoryMax=16G, no GPU visible):
+
+| ctest | Head set (`gufoext-clef-2-head`) | Full release (`gufoext-clef-2`) |
+| --- | --- | --- |
+| clef2.protocol | pass (4.9 s) | pass (0.9 s) |
+| clef2.head | pass (11.2 s) | pass (0.9 s) |
+| clef2.tensor_map | pass (2.9 s) | pass (0.8 s) |
+| clef2.q8 | pass (0.06 s) | pass (0.06 s) |
+| clef2.ngram_extent | pass (0.1 s) | pass (0.15 s) |
+
+5 of 5 pass in both runs, none skipped. Tests registered but not run (label gpu): `clef2.gpu.head`, `clef2.trunk_load`,
+`clef2.gpu.smoke`, `clef2.gpu.parity`.
+
+Integration breakage fixed (no test was weakened): `clef2_add_ctest` set `ENVIRONMENT CLEF2_MODEL_DIR=<empty cmake
+variable>`, which overrode the caller's environment, so every model test silently skipped (exit 77) when the model
+directory came from the environment. It now sets the variable only when the cmake variable is non-empty.
+Before the fix 3 of 5 tests skipped; after it none do.
+
+Check of the head-only G2 path (not a gate result): `head_on_dump.py` run on the reference's own `hidden.f32` and BF16-head
+`logits.json` gave max abs logit diff 0.0094 to 0.027 per request; that is the BF16-versus-float32 head gap, not a device number.
+
+## 2. Components
+
+| Component | Files | State |
+| --- | --- | --- |
+| Protocol (request parse, `encode_record`, spans, answers JSON, host tokenizer from tiktoken.model) | `src/protocol/` | cpu-tested against 8 official fixtures, 224 checks |
+| Joint head, float32 | `src/head/` (CPU twin `math_cpu.cpp`, HIP `head.cpp`, `kernels.hip.cpp`) | CPU twin cpu-tested against official goldens; HIP head written and compiled, never run |
+| Trunk (weight source, tensor map, n-gram extents, capture stage, `Trunk`) | `src/trunk/` | tensor map, q8, n-gram rows cpu-tested on the full release; `BindTrunk` cpu-tested with the routed gate/up conversion skipped; upload, capture and `Run` compiled, never run |
+| Provider and runner (`decision` provider `clef2`, HIP only) | `src/provider.cpp`, `src/extension.cpp`, `src/runner.cpp` | compiled and installed as a module; never run |
+| Parity tool, G2 script | `tools/parity/`, `tools/reference/head_on_dump.py` | tool compiled, G2 script run on reference data (above); gates never run on the device |
+| Reference (Stage A fixtures, Stage B capture) | `tools/reference/`, `tests/fixtures/` | measured on the CPU |
+| Kit payloads | `tools/kit/` | syntax-checked; exit 3 with `not-ready.txt` verified on the head-only directory; staging check verified; never run on the device |
+| `models.lock.json` | root | generated by Gufo's `lock.py` (40 files, 113.87 GB); sizes equal the staged release |
+
+Statuses returned by the packages: scaffold done, goldens done, protocol done, head done, trunk done, reference-full done
+(not blocked-hidden, not waiting-weights), provider done (decision provider, runner, parity tool, GPU smoke test,
+all compiled).
+
+## 3. Open risks (plan section 5)
+
+- **R1 hidden-state capture.** `Stages::Linear` on the head per decode row is read from the source, compiled, never
+  exercised. If it fails there are the fallbacks in the plan (a one-row dummy from `DraftHead`, or `kReduceOutputs` plus
+  our own final norm). The decode graph replay of the capture stage is the part most likely to misbehave.
+- **R2 tensor layout.** Conversions (value-head reorder, decay, `1 + w` fold, gate/up split) follow the exl3 binder
+  and the Hugging Face reference; sampled elements were checked on the CPU, nothing has met a device kernel. A clean
+  load with wrong hidden states points there (TRUNK-DESIGN "If the load fails").
+- **R3 host symbols.** `Traits()` and `rocm::Ops()` link from the host exports without a checkout: proven at link time
+  (the trunk load test and the module install both link). Behaviour at run time is unproven.
+- Memory: about 39 GB on the device, about 25 GB of host staging during load, peak about 64 GB (assumed from byte
+  counts, not measured). Needs production idle; exit 76 means wait.
+- Speed: one decode pass per input token; the host's 17.5 ms per token is assumed. The reference ran at 0.025 to
+  0.082 s per token on the CPU for scale.
+
+## 4. Release lint (measured)
+
+`python3 tools/dev/lint_release.py` over the release set (tracked files minus STATUS.md, RECIPES.md, `tools/kit/`,
+`tools/dev/`): `lint: 0 finding(s)`. It checks: no network, process launching, `execute_process`, FetchContent or
+ExternalProject, environment access (`CLEF2_MODEL_DIR` and `getenv` appear only under `tests/` and `tools/`;
+`cmake/clef2_tests.cmake` and `cmake/tests_*.cmake` count as tests and are excluded from the production path);
+no prebuilt binaries (suffix and ELF/PE magic); no include of `gufo/ext/internal/` or of a host `src/` path;
+no model id of another extension in the manifest or `extension.cmake`; every provider HIP-only and no CPU model
+mention in `extension.json`; no host name, home or scratch path, person's name or journal path; an SPDX line on every
+source. The check was tried against a planted violation and flagged all of it.
+
+Trunk includes: only the public `gufo/ext/families/qwen/...` forwarding headers (seven, listed in docs/HEADERS.md);
+the trunk did not need the checkout fallback. The two host symbols are declared in `src/trunk/host_decl.hpp`
+(docs/HEADERS.md says so).
+
+**History is dirty.** Earlier commits of `tools/reference/common.py`, `tools/reference/README.md`,
+`tools/reference/clef2-ref.payload.sh` and `docs/TRUNK-DESIGN.md` name the build host and its paths (grep:
+17, 5, 6 and 11 commits). The commit messages are clean. The filer must publish from a fresh single commit of the
+release set (RECIPES section 5). Authorship metadata on the existing commits is the account's own.
+
+## 5. Deviations this round
+
+- `cmake/clef2_tests.cmake`: ENVIRONMENT handling, see section 1.
+- `tools/reference/common.py`: the default head directory was a host path; it now defaults to a name that does not
+  exist, so the scripts require `CLEF2_HEAD_DIR` (the kit payloads and docs set it).
+- `tools/reference/README.md`: the host-specific Stage B launch section is replaced by a pointer; the launch line
+  is in RECIPES.md.
+- The kit payload `clef2-reference.sh` is a wrapper around `tools/reference/clef2-ref.payload.sh` (lane: cpu).
+- Payload memory samples go to `rss.tsv`, because the kit writes its own `mem.tsv`.
+- Not done: `gufo decide` and `gufo serve decision` through the host CLI were not run (no device), so the option
+  names `--clef2-context` in the payloads are taken from `extension.json` and unverified.
+
+## 6. Trunk: hidden-state capture decision (clef2-trunk, read from Gufo v0.41.0 @06aea4c source)
 
 Decision: keep the planned route. The weight source gives the output head (`lm_head`) a
 `format_state`; the executor then calls our `Stages::Linear` for it, and `LinearInput::x` is the

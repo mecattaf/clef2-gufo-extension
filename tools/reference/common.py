@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Shared helpers for the Clef-2 reference scripts.
 
 The official Cloudflare files (tokenization_qwen4.py, encoding_qwen4.py,
@@ -18,7 +19,7 @@ from pathlib import Path
 SEED = 20261213
 REPO = Path(__file__).resolve().parents[2]
 FIXTURES = REPO / "tests" / "fixtures"
-HEAD_DIR = Path(os.environ.get("CLEF2_HEAD_DIR", "/opt/models/weights/gufoext-clef-2-head"))
+HEAD_DIR = Path(os.environ.get("CLEF2_HEAD_DIR", "clef2-head-files"))
 
 
 def out_dir(argv: list[str]) -> Path:

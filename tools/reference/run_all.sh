@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Regenerate every golden, in order. Usage: run_all.sh [--out DIR]
 # Prints the sha256 of every output. Run from anywhere; needs CLEF2_HEAD_DIR.
 set -euo pipefail

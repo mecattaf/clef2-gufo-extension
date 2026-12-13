@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Native Gufo decision extension. No model bytes or downloads in this build.
 #
 # Source and test lists live in per-area files, each edited by one package:

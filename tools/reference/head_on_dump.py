@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """G2: the official joint head (PyTorch, CPU, float32) on a device-captured hidden state.
 
 For every request directory in --dump that holds hidden.f32 (written by
