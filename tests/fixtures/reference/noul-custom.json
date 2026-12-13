@@ -1,0 +1,46 @@
+{
+ "id": "noul-custom",
+ "arithmetic": "bf16-autocast",
+ "tokens": 168,
+ "revision": "0fe0dd34811ce7402715d7f37ea48ae3147394df",
+ "hidden_shape": [
+  168,
+  2048
+ ],
+ "hidden_f32_sha256": "24cde9f4ba22b0b51654348146c5804ad8082dd1ece4464cb17bff55731489e0",
+ "input_ids_sha256": "0de80929bb456c3985334eff07f6c326d238b3049342d7f2a40aed36aa97b8b6",
+ "questions": [
+  {
+   "id": "refundable",
+   "option_ids": [
+    "true",
+    "false"
+   ],
+   "logits": [
+    1.8125,
+    -2.25
+   ],
+   "logits_f32_head": [
+    1.8169323205947876,
+    -2.226612091064453
+   ],
+   "probabilities": {
+    "true": 0.9830850958824158,
+    "false": 0.016914913430809975
+   }
+  }
+ ],
+ "response": {
+  "model": "Cloudflare/clef-2",
+  "answers": {
+   "refundable": {
+    "type": "noul",
+    "noul": 0.9831
+   }
+  },
+  "usage": {
+   "input_tokens": 168,
+   "output_tokens": 0
+  }
+ }
+}

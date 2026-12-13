@@ -1,0 +1,79 @@
+{
+ "id": "readme-invoice",
+ "arithmetic": "bf16-autocast",
+ "tokens": 260,
+ "revision": "0fe0dd34811ce7402715d7f37ea48ae3147394df",
+ "hidden_shape": [
+  260,
+  2048
+ ],
+ "hidden_f32_sha256": "81f4f3248c37cfc3bda83b5d43fdac5dcf6d4a0b222bc343a299ef7e52da17fd",
+ "input_ids_sha256": "3b20c7d66e8b1e1e5ec9a6d3c47828164344f82cecc2efbe407826dd93dd2755",
+ "questions": [
+  {
+   "id": "status",
+   "option_ids": [
+    "draft",
+    "overdue",
+    "paid"
+   ],
+   "logits": [
+    -5.71875,
+    1.3671875,
+    -5.375
+   ],
+   "logits_f32_head": [
+    -5.716546535491943,
+    1.3766077756881714,
+    -5.3831000328063965
+   ],
+   "probabilities": {
+    "draft": 0.0008351056021638215,
+    "overdue": 0.9979871511459351,
+    "paid": 0.0011776876635849476
+   }
+  },
+  {
+   "id": "large",
+   "option_ids": [
+    "true",
+    "false"
+   ],
+   "logits": [
+    1.84375,
+    -4.65625
+   ],
+   "logits_f32_head": [
+    1.8496159315109253,
+    -4.705686092376709
+   ],
+   "probabilities": {
+    "true": 0.998498797416687,
+    "false": 0.0015011822106316686
+   }
+  }
+ ],
+ "response": {
+  "model": "Cloudflare/clef-2",
+  "answers": {
+   "status": {
+    "type": "choice",
+    "choice": "overdue",
+    "confidence": 0.998,
+    "probabilities": {
+     "paid": 0.0012,
+     "overdue": 0.998,
+     "draft": 0.0008
+    }
+   },
+   "large": {
+    "type": "noul",
+    "noul": 0.9985
+   }
+  },
+  "usage": {
+   "input_tokens": 260,
+   "output_tokens": 0
+  }
+ }
+}

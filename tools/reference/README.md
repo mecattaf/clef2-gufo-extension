@@ -61,12 +61,21 @@ answer. The script docstring says exactly what runs and how.
   snapshot as they are; requests go through the official `systemone()`.
 - Backbone: transformers' `Qwen4MoeForConditionalGeneration` (transformers
   5.26.0; the release config names 5.26.0.dev0; 5.17.0 does not have the class),
-  `from_pretrained(dtype=bfloat16, attn_implementation="sdpa", use_kernels=False)`
-  with a CPU/disk device map. Decoder blocks and the vision tower are
-  disk-offloaded: accelerate reads each module's tensors from the original
-  safetensors when it runs and drops them afterwards. The offload folder must
-  stay empty: the script stops if it grows past 1 GiB. The n-gram table (38 GiB),
-  the embeddings, the final mixer and lm_head stay resident.
+  `from_pretrained(dtype=bfloat16, attn_implementation="sdpa", use_kernels=False)`,
+  the same completeness check as `load_release_model`, and a CPU/disk device map.
+  Decoder blocks and the vision tower are disk-offloaded: accelerate reads each
+  module's tensors from the original safetensors when it runs and drops them
+  afterwards. The offload folder must stay empty: the script stops if it grows
+  past 1 GiB. The embeddings, the final mixer, lm_head and the PLE block stay on
+  the CPU as memory-mapped release tensors.
+- N-gram table (`--ngram mapped`, the default). transformers would concatenate
+  the 128 release shards into one 38 GiB copy. Instead the shards stay
+  memory-mapped as they are, and row i is read from shard i // R at row i % R.
+  The 128 shards are equal, so R is 1/128 of the table. An embedding lookup copies
+  rows, so the values equal the concatenated table's. transformers'
+  own key sort (`dot_natural_key`) on the real names is checked to be numeric at
+  run time, so the shard order is the order its Concatenate converter would use.
+  `--ngram resident` keeps transformers' concatenated copy (38 GiB more memory).
 - Arithmetic: `torch.autocast("cpu", dtype=torch.bfloat16)` around backbone and
   head, the official policy on another device. If an op has no BF16 CPU path or a
   value is non-finite, the script switches to float32 compute over the same BF16
@@ -95,21 +104,39 @@ state, which is the head the device runs. The repository copies are
 answers and the sha256 of `hidden.f32`. The hidden states stay with the run
 outputs.
 
-Plumbing test (not a reference: first N layers, no n-gram block, about 4 GiB):
+Plumbing test (not a reference: the first N layers only, a few GiB;
+`--smoke-keep-ple` keeps the n-gram block of layer 1):
 
     python -I full_reference.py --site <overlay> --model-dir <release> \
       --fixtures tests/fixtures --out <dir> --offload <dir> --smoke-layers 4 \
-      --requests noul-custom --required noul-custom
+      --smoke-keep-ple --requests noul-custom --required noul-custom
+
+## Committed reference (measured 2026-12-13)
+
+All eight requests, BF16 autocast, mapped n-gram table, 16 threads, Zen 5 CPU
+(AMD Ryzen AI Max+ 395). The load took 0.9 s and the job 106.5 s; another CPU job
+ran beside it, so these times are not clean. Peak anonymous memory was 2.0 GiB,
+measured after load at 0.5 GiB. The rest of the cgroup's 56 GiB was page cache
+for the mapped weights. The offload folder stayed at 0 MiB.
+
+| request | tokens | seconds |
+|---|---|---|
+| readme-invoice | 260 | 21.3 (first, cold) |
+| readme-checkout | 300 | 7.6 |
+| noul-custom | 168 | 4.6 |
+| choice-unicode-12 | 390 | 7.4 |
+| score-5 | 196 | 4.9 |
+| nested-json | 335 | 7.2 |
+| mixed-ten | 868 | 14.2 |
+| long-text | 1523 | 34.2 |
 
 ## Stage B launch (development host)
 
-The capture is a heavy-memory CPU job for the GPU kit's CPU lane. Expected peak
-is about 42 GiB anonymous memory: the 38 GiB n-gram table, about 2 GiB of
-process and activations, and one offloaded module at a time. The float32
-fallback adds about 6 GiB. The 4-layer plumbing test peaked at 1.2 GiB
-anonymous memory. The job declares 44 GiB and caps the scope at 56 GiB; the
-headroom is page cache for the offloaded weights. Stage the payload, then launch it from the storage host in the
-background:
+The job used to make the committed reference: a CPU-lane job of the GPU kit. It
+declared 44 GiB, the estimate for the resident table, and capped the scope at
+56 GiB. With the mapped table, about 12 GiB and `MemoryMax=16G` should do: that is
+2 GiB anonymous memory plus page cache. This lower figure has not been run. Stage
+the payload, then launch it from the storage host in the background:
 
     W=/var/tmp/extension-tests; K=$W/gpu-kit
     rsync -a --exclude .git ./ compute-host:$W/clef2-reference/

@@ -8,15 +8,18 @@ and the tokenizer (tokenization_qwen4.py, encoding_qwen4.py). The backbone is tr
 Qwen4MoeForConditionalGeneration (needs transformers >= 5.26; the release config names
 5.26.0.dev0), loaded as load_release_model loads it (dtype=bfloat16, attn_implementation='sdpa',
 use_kernels=False, the same completeness check, use_cache off, the head built from
-joint_head_config.json and cast to BF16), except for the device map. Everything stays on the
-CPU:
+joint_head_config.json and cast to BF16), except for the device map and the storage of the
+n-gram table. Everything stays on the CPU:
 
 - disk-offloaded (accelerate reads a module's tensors from the ORIGINAL safetensors right
   before the module runs and drops them right after; nothing is re-saved): every child of
   every decoder layer except the PLE block, and the vision tower (never run for text);
-- resident: the PLE block of layer 1 with its n-gram table (38 GiB, concatenated from its
-  128 shards by transformers' own converter), the token embedding, rotary embedding,
-  the final hyper-connection mixer (the output norm) and lm_head.
+- on the CPU as loaded (memory-mapped release tensors): the PLE block of layer 1, the
+  token embedding, rotary embedding, the final hyper-connection mixer (the output norm)
+  and lm_head;
+- the n-gram table: --ngram mapped (default) keeps its 128 release shards memory-mapped and
+  looks rows up shard by shard (install_mapped_ngram: same values, no 38 GiB copy);
+  --ngram resident lets transformers' converter concatenate them into one 38 GiB tensor.
 
 Requests go through the official `systemone()` (so through ClefModel.forward, which sends
 text requests through backbone.model.language_model). Forward hooks capture
@@ -244,6 +247,81 @@ def build_device_map(skeleton) -> tuple[dict, list[str]]:
     return device_map, uncovered
 
 
+def install_mapped_ngram(torch) -> dict:
+    """Keep the n-gram table as its 128 release shards, memory-mapped, instead of one concatenated copy.
+
+    transformers 5.26 builds `ngram_embedding.weight` with a Concatenate converter over
+    `ngram_embedding.shard_{0..127}.weight` in `dot_natural_key` order, which is numeric
+    (checked below on the real key names), into one 38 GiB anonymous tensor. Here the
+    converter is dropped and the table module is replaced, at construction, by one that holds
+    the shards as they are in the release files (loaded as memory-mapped tensors, no copy) and
+    looks row i up as row i % R of shard i // R, R = rows per shard. An embedding lookup copies
+    rows, so the result equals the concatenated table's bit for bit. Everything else in the
+    model class is untouched.
+    """
+    from transformers import conversion_mapping as cm
+    from transformers.core_model_loading import WeightConverter, dot_natural_key
+    from transformers.models.qwen4_moe import modeling_qwen4_moe as mq
+
+    prefix = "model.language_model.layers.1.ple.ple_embedding.ngram_embedding."
+    names = [f"{prefix}shard_{k}.weight" for k in range(128)]
+    order_is_numeric = sorted(reversed(names), key=dot_natural_key) == names
+    if not order_is_numeric:
+        raise RuntimeError("transformers does not order the n-gram shards numerically; the mapped table would differ")
+    cm.get_checkpoint_conversion_mapping("qwen4_moe_text")  # builds the registry
+    removed = []
+    for key, transforms in list((cm._checkpoint_conversion_mapping_cache or {}).items()):
+        if not transforms:
+            continue
+        kept = [t for t in transforms if not (isinstance(t, WeightConverter) and any(
+            "ngram_embedding.shard_" in str(p) for p in getattr(t, "source_patterns", [])))]
+        if len(kept) != len(transforms):
+            cm.register_checkpoint_conversion_mapping(key, kept, overwrite=True)
+            removed.append(key)
+    if not removed:
+        raise RuntimeError("no n-gram Concatenate converter found to replace")
+
+    class MappedShardTable(torch.nn.Module):
+        def __init__(self, parts: int, rows: int, dim: int) -> None:
+            super().__init__()
+            self.parts, self.rows, self.dim = parts, rows, dim
+            for k in range(parts):
+                setattr(self, f"shard_{k}", torch.nn.Embedding(rows, dim))
+
+        @property
+        def weight(self):  # Qwen4MoeTextNGramEmbedding.forward reads .weight.device
+            return self.shard_0.weight
+
+        def forward(self, ids):
+            flat = ids.reshape(-1)
+            part = torch.div(flat, self.rows, rounding_mode="floor")
+            local = flat - part * self.rows
+            out = torch.empty((flat.numel(), self.dim), dtype=self.shard_0.weight.dtype, device=flat.device)
+            for k in part.unique().tolist():
+                if not 0 <= k < self.parts:
+                    raise IndexError(f"n-gram id outside the table (part {k})")
+                sel = (part == k).nonzero().squeeze(1)
+                out[sel] = getattr(self, f"shard_{k}").weight[local[sel]]
+            return out.reshape(*ids.shape, self.dim)
+
+    original_init = mq.Qwen4MoeTextNGramEmbedding.__init__
+
+    def init(self, config, *args, **kwargs):
+        original_init(self, config, *args, **kwargs)
+        rows, dim = self.ngram_embedding.num_embeddings, self.ngram_embedding.embedding_dim
+        parts = config.split_ngram_parts
+        if rows % parts:
+            raise RuntimeError(f"{rows} n-gram rows do not split into {parts} equal shards")
+        self.ngram_embedding = MappedShardTable(parts, rows // parts, dim)
+
+    mq.Qwen4MoeTextNGramEmbedding.__init__ = init
+    return {"mode": "mapped", "shard_order_numeric": order_is_numeric, "converter_removed_from": removed}
+
+
+def is_ngram_table(name: str) -> bool:
+    return ".ple_embedding.ngram_embedding." in f".{name}" and name.endswith("weight")
+
+
 def to_float32(model, torch) -> dict:
     """Float32 compute over the BF16 weights (see the module docstring). Returns what was changed."""
     changed = {"meta_params": 0, "resident_params_widened": 0, "kept_bf16": []}
@@ -252,7 +330,7 @@ def to_float32(model, torch) -> dict:
             if param is None or not param.is_floating_point() or param.dtype == torch.float32:
                 continue
             full = f"{module_name}.{name}" if module_name else name
-            if full.endswith("ple_embedding.ngram_embedding.weight"):
+            if is_ngram_table(full):
                 changed["kept_bf16"].append(full)
                 continue
             if param.device.type == "meta":
@@ -266,7 +344,7 @@ def to_float32(model, torch) -> dict:
             if buf is not None and buf.is_floating_point() and buf.dtype != torch.float32 and buf.device.type != "meta":
                 module._buffers[name] = buf.float()
     for module_name, module in model.named_modules():
-        if module_name.endswith("ple_embedding.ngram_embedding"):
+        if module_name.endswith(".ple_embedding.ngram_embedding"):
             module.register_forward_hook(lambda _m, _i, out: out.float())
     return changed
 
@@ -287,6 +365,10 @@ def main() -> int:
     ap.add_argument("--threads", type=int, default=16)
     ap.add_argument("--offload-limit-mib", type=int, default=1024)
     ap.add_argument("--smoke-layers", type=int, default=0, help="plumbing test only: first N layers, no PLE")
+    ap.add_argument("--smoke-keep-ple", action="store_true", help="plumbing test keeps the PLE block of layer 1")
+    ap.add_argument("--ngram", choices=["mapped", "resident"], default="mapped",
+                    help="mapped: the 128 release shards memory-mapped (see install_mapped_ngram); "
+                         "resident: transformers' own 38 GiB concatenated copy")
     ap.add_argument("--revision", default=REVISION)
     args = ap.parse_args()
 
@@ -370,7 +452,10 @@ def main() -> int:
         tc = config.text_config
         tc.num_hidden_layers = args.smoke_layers
         tc.layer_types = tc.layer_types[: args.smoke_layers]
-        tc.ple_layer_ids = []
+        if not args.smoke_keep_ple:
+            tc.ple_layer_ids = []
+    manifest["ngram"] = install_mapped_ngram(torch) if args.ngram == "mapped" else {"mode": "resident"}
+    log("n-gram table:", manifest["ngram"])
     with torch.device("meta"):
         skeleton = Qwen4MoeForConditionalGeneration(config)
     device_map, uncovered = build_device_map(skeleton)
@@ -416,9 +501,13 @@ def main() -> int:
         key = (str(param.device), str(param.dtype).removeprefix("torch."))
         placement[" ".join(key)] = placement.get(" ".join(key), 0) + param.numel()
     manifest["parameter_placement_numel"] = placement
-    ngram = [p for n, p in backbone.named_parameters() if n.endswith("ple_embedding.ngram_embedding.weight")]
-    if not smoke and (len(ngram) != 1 or ngram[0].device.type != "cpu" or ngram[0].dtype != torch.bfloat16):
-        raise RuntimeError("the n-gram table is not resident in BF16")
+    ngram = [p for n, p in backbone.named_parameters() if is_ngram_table(n)]
+    if (not smoke or args.smoke_keep_ple) and (
+            len(ngram) != (128 if args.ngram == "mapped" else 1)
+            or any(p.device.type != "cpu" or p.dtype != torch.bfloat16 for p in ngram)):
+        raise RuntimeError("the n-gram table is not on the CPU in BF16 as expected")
+    manifest["ngram"]["rows"] = sum(int(p.shape[0]) for p in ngram)
+    manifest["memory_after_load"] = sampler.sample()
     backbone.config.use_cache = False
     head_config = json.loads((args.model_dir / "joint_head_config.json").read_text())
     if head_config["hidden_size"] != backbone.config.text_config.hidden_size:

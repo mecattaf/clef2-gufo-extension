@@ -1,0 +1,112 @@
+{
+ "id": "readme-checkout",
+ "arithmetic": "bf16-autocast",
+ "tokens": 300,
+ "revision": "0fe0dd34811ce7402715d7f37ea48ae3147394df",
+ "hidden_shape": [
+  300,
+  2048
+ ],
+ "hidden_f32_sha256": "41a6f8d8cd5deaac4441ed95a566985bf6cbe2dfc00ad94f862a4ee3d1c35762",
+ "input_ids_sha256": "569b7526d09dc4504d4bc99d5f23b7c723241a09d9a39c0575c4337b637000df",
+ "questions": [
+  {
+   "id": "department",
+   "option_ids": [
+    "billing",
+    "technical"
+   ],
+   "logits": [
+    -3.390625,
+    0.59375
+   ],
+   "logits_f32_head": [
+    -3.4020450115203857,
+    0.590721845626831
+   ],
+   "probabilities": {
+    "billing": 0.018264278769493103,
+    "technical": 0.9817357659339905
+   }
+  },
+  {
+   "id": "urgency",
+   "option_ids": [
+    "0",
+    "1",
+    "2"
+   ],
+   "logits": [
+    -5.15625,
+    -3.890625,
+    -0.8515625
+   ],
+   "logits_f32_head": [
+    -5.136646747589111,
+    -3.9026834964752197,
+    -0.8425203561782837
+   ],
+   "probabilities": {
+    "0": 0.012724041007459164,
+    "1": 0.04511064291000366,
+    "2": 0.9421652555465698
+   }
+  },
+  {
+   "id": "outage",
+   "option_ids": [
+    "true",
+    "false"
+   ],
+   "logits": [
+    1.453125,
+    -2.671875
+   ],
+   "logits_f32_head": [
+    1.455796241760254,
+    -2.6802139282226562
+   ],
+   "probabilities": {
+    "true": 0.9840936064720154,
+    "false": 0.01590639166533947
+   }
+  }
+ ],
+ "response": {
+  "model": "Cloudflare/clef-2",
+  "answers": {
+   "department": {
+    "type": "choice",
+    "choice": "technical",
+    "confidence": 0.9817,
+    "probabilities": {
+     "billing": 0.0183,
+     "technical": 0.9817
+    }
+   },
+   "urgency": {
+    "type": "score",
+    "score": 1.9294,
+    "confidence": 0.9422,
+    "legend": {
+     "0": "Can wait",
+     "1": "This week",
+     "2": "Today"
+    },
+    "probabilities": {
+     "0": 0.0127,
+     "1": 0.0451,
+     "2": 0.9422
+    }
+   },
+   "outage": {
+    "type": "noul",
+    "noul": 0.9841
+   }
+  },
+  "usage": {
+   "input_tokens": 300,
+   "output_tokens": 0
+  }
+ }
+}
