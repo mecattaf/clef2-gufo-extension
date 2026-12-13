@@ -33,8 +33,14 @@ function(clef2_add_ctest name target)
     return()
   endif()
   add_test(NAME ${name} COMMAND ${target} ${ARG_ARGS})
-  set_tests_properties(${name} PROPERTIES LABELS "${ARG_LABELS}" SKIP_RETURN_CODE 77
-    ENVIRONMENT "CLEF2_MODEL_DIR=${CLEF2_MODEL_DIR};CLEF2_FIXTURES=${GUFO_EXTENSION_BUILD_ROOT}/tests/fixtures")
+  set_tests_properties(${name} PROPERTIES LABELS "${ARG_LABELS}" SKIP_RETURN_CODE 77)
+  # CLEF2_FIXTURES defaults to the checkout; CLEF2_MODEL_DIR comes from the cmake variable when given,
+  # otherwise from the environment ctest runs in (an empty value would hide it and skip every test).
+  set(_clef2_env "CLEF2_FIXTURES=${GUFO_EXTENSION_BUILD_ROOT}/tests/fixtures")
+  if(CLEF2_MODEL_DIR)
+    list(APPEND _clef2_env "CLEF2_MODEL_DIR=${CLEF2_MODEL_DIR}")
+  endif()
+  set_tests_properties(${name} PROPERTIES ENVIRONMENT "${_clef2_env}")
   if(ARG_GPU)
     set_tests_properties(${name} PROPERTIES RESOURCE_LOCK gpu TIMEOUT 1800)
   endif()
