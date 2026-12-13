@@ -1,0 +1,273 @@
+[
+ {
+  "id": "readme-invoice",
+  "model": "Cloudflare/clef-2",
+  "state": {
+   "invoice": {
+    "vendor": "Acme",
+    "total": 1250.0,
+    "currency": "USD",
+    "status": "overdue"
+   }
+  },
+  "questions": {
+   "status": {
+    "type": "choice",
+    "instructions": "What is the invoice status?",
+    "criteria": {
+     "paid": "Invoice is paid.",
+     "overdue": "Invoice is past due.",
+     "draft": "Not sent."
+    }
+   },
+   "large": {
+    "type": "noul",
+    "instructions": "Is the total above 1000 USD?"
+   }
+  }
+ },
+ {
+  "id": "readme-checkout",
+  "model": "Cloudflare/clef-2",
+  "state": "Our checkout started returning errors and orders are blocked.",
+  "questions": {
+   "department": {
+    "type": "choice",
+    "instructions": "Which team should handle the message?",
+    "criteria": {
+     "billing": "Payments or invoices",
+     "technical": "Bugs or outages"
+    }
+   },
+   "urgency": {
+    "type": "score",
+    "criteria": [
+     "Can wait",
+     "This week",
+     "Today"
+    ]
+   },
+   "outage": {
+    "type": "noul",
+    "instructions": "Is a service down?"
+   }
+  }
+ },
+ {
+  "id": "noul-custom",
+  "model": "Cloudflare/clef-2",
+  "state": "Ticket 4411: the customer asks for a refund of the annual plan after twelve days.",
+  "questions": {
+   "refundable": {
+    "type": "noul",
+    "instructions": "Is the refund within policy?",
+    "criteria": {
+     "true": "The request is inside the 14 day refund window.",
+     "false": "The request is outside the 14 day refund window."
+    }
+   }
+  }
+ },
+ {
+  "id": "choice-unicode-12",
+  "model": "Cloudflare/clef-2",
+  "state": {
+   "message": "Bonjour, je voudrais changer la langue de mon compte en japonais.",
+   "from": "client"
+  },
+  "questions": {
+   "langue": {
+    "type": "choice",
+    "instructions": "Quelle langue le client demande-t-il ?",
+    "criteria": {
+     "français": "Le français, parlé en France et au Canada.",
+     "日本語": "日本語。日本で使われる言語。",
+     "español": "Español, hablado en España y América.",
+     "deutsch": "Deutsch, gesprochen in Deutschland und Österreich.",
+     "中文": "中文，普通话或粤语。",
+     "العربية": "اللغة العربية الفصحى.",
+     "русский": "Русский язык.",
+     "português": "Português do Brasil ou de Portugal.",
+     "한국어": "한국어, 대한민국의 언어.",
+     "italiano": "Italiano, parlato in Italia.",
+     "ελληνικά": "Η ελληνική γλώσσα.",
+     "english": "English, the default language."
+    }
+   }
+  }
+ },
+ {
+  "id": "score-5",
+  "model": "Cloudflare/clef-2",
+  "state": "The package arrived two days late and the box was dented, but the item itself works well.",
+  "questions": {
+   "satisfaction": {
+    "type": "score",
+    "instructions": "How satisfied is the customer?",
+    "criteria": [
+     "Very unhappy",
+     "Unhappy",
+     "Neutral",
+     "Happy",
+     "Very happy"
+    ]
+   }
+  }
+ },
+ {
+  "id": "nested-json",
+  "model": "Cloudflare/clef-2",
+  "state": {
+   "zeta": {
+    "retries": 3,
+    "ratio": 0.1,
+    "tiny": 1e-07,
+    "big": 12345678901,
+    "neg": -2.5,
+    "whole": 3.0
+   },
+   "alpha": [
+    true,
+    false,
+    null,
+    {
+     "y": 2,
+     "x": 1,
+     "é": "ü"
+    },
+    [
+     1,
+     2.0,
+     "three"
+    ]
+   ],
+   "mid": {
+    "enabled": false,
+    "note": null,
+    "count": 0,
+    "path": "a/b \"quoted\" \\ end"
+   },
+   "beta": "text"
+  },
+  "questions": {
+   "healthy": {
+    "type": "noul",
+    "instructions": "Does the state describe a healthy system?"
+   },
+   "tier": {
+    "type": "choice",
+    "instructions": "Which tier does this configuration belong to?",
+    "criteria": {
+     "gold": "High volume",
+     "silver": "Medium volume",
+     "bronze": "Low volume"
+    }
+   }
+  }
+ },
+ {
+  "id": "mixed-ten",
+  "model": "Cloudflare/clef-2",
+  "state": "Hi team, could you send the revised quote to Maria before Friday? Thanks a lot.",
+  "questions": {
+   "q_noul_plain": {
+    "type": "noul",
+    "instructions": "Is the message written in English?"
+   },
+   "q_noul_missing": {
+    "type": "noul"
+   },
+   "q_noul_empty": {
+    "type": "noul",
+    "instructions": ""
+   },
+   "q_choice": {
+    "type": "choice",
+    "instructions": "Which topic?",
+    "criteria": {
+     "sales": "Buying",
+     "support": "Help",
+     "other": "Anything else"
+    }
+   },
+   "q_choice_missing": {
+    "type": "choice",
+    "criteria": {
+     "yes": "Affirmative",
+     "no": "Negative"
+    }
+   },
+   "q_choice_empty": {
+    "type": "choice",
+    "instructions": "",
+    "criteria": {
+     "b": "Second letter",
+     "a": "First letter",
+     "c": "Third letter"
+    }
+   },
+   "q_score": {
+    "type": "score",
+    "instructions": "How polite is the tone?",
+    "criteria": [
+     "Rude",
+     "Curt",
+     "Neutral",
+     "Polite"
+    ]
+   },
+   "q_score_missing": {
+    "type": "score",
+    "criteria": [
+     "Low",
+     "High"
+    ]
+   },
+   "q_noul_custom": {
+    "type": "noul",
+    "instructions": "Does it mention a deadline?",
+    "criteria": {
+     "true": "A deadline is mentioned.",
+     "false": "No deadline."
+    }
+   },
+   "q_noul_partial": {
+    "type": "noul",
+    "instructions": "Is a person named?",
+    "criteria": {
+     "true": "A person is named."
+    }
+   }
+  }
+ },
+ {
+  "id": "long-text",
+  "model": "Cloudflare/clef-2",
+  "state": "Incident note 1. An internal dashboard recovered without intervention. The root cause is still under review. The mobile client served stale responses for several minutes. Latency returned to normal soon after. An internal dashboard reported elevated error rates. The root cause is still under review. The payments gateway reported elevated error rates. An alert fired late because of a misconfigured threshold.\n\nIncident note 2. An internal dashboard stopped accepting new requests. The rollback finished quickly. The payments gateway returned timeouts to a small share of customers. The rollback finished quickly. The payments gateway lost its connection to the database. Customers in two regions were affected. The support queue was restarted by the on-call engineer. A follow-up ticket was opened.\n\nIncident note 3. A nightly export job reported elevated error rates. Latency returned to normal soon after. The search index showed no anomaly in the metrics. Several orders had to be replayed by hand. The mobile client slowed down after the deploy. The root cause is still under review. The checkout worker served stale responses for several minutes. The rollback finished quickly.\n\nIncident note 4. The checkout worker served stale responses for several minutes. Latency returned to normal soon after. The payments gateway stopped accepting new requests. No data was lost. The checkout worker served stale responses for several minutes. Several orders had to be replayed by hand. The checkout worker recovered without intervention. Several orders had to be replayed by hand.\n\nIncident note 5. A nightly export job lost its connection to the database. Customers in two regions were affected. The billing service was restarted by the on-call engineer. The team agreed to add a regression test. The search index recovered without intervention. The root cause is still under review. The search index reported elevated error rates. The root cause is still under review.\n\nIncident note 6. The checkout worker recovered without intervention. The status page was updated twice. The billing service stopped accepting new requests. The root cause is still under review. Our edge cache served stale responses for several minutes. No data was lost. The support queue stopped accepting new requests. No data was lost.\n\nIncident note 7. An internal dashboard stopped accepting new requests. The rollback finished quickly. The search index reported elevated error rates. A follow-up ticket was opened. Our edge cache reported elevated error rates. The root cause is still under review. The payments gateway showed no anomaly in the metrics. Customers in two regions were affected.\n\nIncident note 8. An internal dashboard was restarted by the on-call engineer. Customers in two regions were affected. The mobile client returned timeouts to a small share of customers. No data was lost. The checkout worker lost its connection to the database. A follow-up ticket was opened. The notification relay returned timeouts to a small share of customers. An alert fired late because of a misconfigured threshold.\n\nIncident note 9. Our edge cache stopped accepting new requests. An alert fired late because of a misconfigured threshold. The mobile client slowed down after the deploy. The rollback finished quickly. The support queue reported elevated error rates. No data was lost. The mobile client served stale responses for several minutes. Customers in two regions were affected.\n\nIncident note 10. Our edge cache slowed down after the deploy. An alert fired late because of a misconfigured threshold. The payments gateway was restarted by the on-call engineer. No data was lost. The billing service slowed down after the deploy. Several orders had to be replayed by hand. A nightly export job showed no anomaly in the metrics. An alert fired late because of a misconfigured threshold.\n\nIncident note 11. The support queue showed no anomaly in the metrics. The rollback finished quickly. The notification relay showed no anomaly in the metrics. The root cause is still under review. The checkout worker served stale responses for several minutes. The root cause is still under review. The billing service served stale responses for several minutes. Several orders had to be replayed by hand.\n\nIncident note 12. The support queue was restarted by the on-call engineer. The root cause is still under review. The payments gateway recovered without intervention. No data was lost. The mobile client returned timeouts to a small share of customers. The root cause is still under review. The billing service showed no anomaly in the metrics. The team agreed to add a regression test.\n\nIncident note 13. Our edge cache was restarted by the on-call engineer. A follow-up ticket was opened. Our edge cache reported elevated error rates. The rollback finished quickly. A nightly export job served stale responses for several minutes. A follow-up ticket was opened. The mobile client served stale responses for several minutes. The rollback finished quickly.\n\nIncident note 14. The checkout worker returned timeouts to a small share of customers. The rollback finished quickly. A nightly export job returned timeouts to a small share of customers. No data was lost. A nightly export job recovered without intervention. A follow-up ticket was opened. The search index stopped accepting new requests. The status page was updated twice.\n\nIncident note 15. The checkout worker recovered without intervention. The rollback finished quickly. The search index retried every failed batch. Customers in two regions were affected. The billing service retried every failed batch. Several orders had to be replayed by hand. The mobile client stopped accepting new requests. Customers in two regions were affected.\n\nIncident note 16. The billing service served stale responses for several minutes. The status page was updated twice. Our edge cache recovered without intervention. An alert fired late because of a misconfigured threshold. A nightly export job returned timeouts to a small share of customers. Customers in two regions were affected. The billing service served stale responses for several minutes. Customers in two regions were affected.",
+  "questions": {
+   "severity": {
+    "type": "score",
+    "instructions": "How severe is the overall situation?",
+    "criteria": [
+     "Minor",
+     "Moderate",
+     "Serious",
+     "Critical"
+    ]
+   },
+   "data_loss": {
+    "type": "noul",
+    "instructions": "Was customer data lost?"
+   },
+   "owner": {
+    "type": "choice",
+    "instructions": "Which team owns the follow-up?",
+    "criteria": {
+     "platform": "Infrastructure and deploys",
+     "payments": "Billing and checkout",
+     "support": "Customer support"
+    }
+   }
+  }
+ }
+]
