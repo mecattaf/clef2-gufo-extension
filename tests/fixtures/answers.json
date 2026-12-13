@@ -1,0 +1,739 @@
+{
+ "seed": 20261213,
+ "records": [
+  {
+   "id": "readme-invoice",
+   "questions": [
+    {
+     "id": "status",
+     "option_ids": [
+      "draft",
+      "overdue",
+      "paid"
+     ],
+     "logits": [
+      -0.27939870953559875,
+      1.2560051679611206,
+      -3.401211738586426
+     ],
+     "probabilities": {
+      "draft": 0.17583104968070984,
+      "overdue": 0.8164187669754028,
+      "paid": 0.007750136312097311
+     }
+    },
+    {
+     "id": "large",
+     "option_ids": [
+      "true",
+      "false"
+     ],
+     "logits": [
+      0.5933711528778076,
+      -2.449970245361328
+     ],
+     "probabilities": {
+      "true": 0.9544941186904907,
+      "false": 0.04550581052899361
+     }
+    }
+   ],
+   "response": {
+    "model": "Cloudflare/clef-2",
+    "answers": {
+     "status": {
+      "type": "choice",
+      "choice": "overdue",
+      "confidence": 0.8164,
+      "probabilities": {
+       "paid": 0.0078,
+       "overdue": 0.8164,
+       "draft": 0.1758
+      }
+     },
+     "large": {
+      "type": "noul",
+      "noul": 0.9545
+     }
+    },
+    "usage": {
+     "input_tokens": 260,
+     "output_tokens": 0
+    }
+   }
+  },
+  {
+   "id": "readme-checkout",
+   "questions": [
+    {
+     "id": "department",
+     "option_ids": [
+      "billing",
+      "technical"
+     ],
+     "logits": [
+      -0.9442073106765747,
+      -0.5425926446914673
+     ],
+     "probabilities": {
+      "billing": 0.4009244740009308,
+      "technical": 0.5990755558013916
+     }
+    },
+    {
+     "id": "urgency",
+     "option_ids": [
+      "0",
+      "1",
+      "2"
+     ],
+     "logits": [
+      -2.3418614864349365,
+      -2.547671318054199,
+      -0.18722237646579742
+     ],
+     "probabilities": {
+      "0": 0.09579678624868393,
+      "1": 0.07797741889953613,
+      "2": 0.8262258172035217
+     }
+    },
+    {
+     "id": "outage",
+     "option_ids": [
+      "true",
+      "false"
+     ],
+     "logits": [
+      2.179633378982544,
+      2.994316577911377
+     ],
+     "probabilities": {
+      "true": 0.3068934381008148,
+      "false": 0.6931065917015076
+     }
+    }
+   ],
+   "response": {
+    "model": "Cloudflare/clef-2",
+    "answers": {
+     "department": {
+      "type": "choice",
+      "choice": "technical",
+      "confidence": 0.5991,
+      "probabilities": {
+       "billing": 0.4009,
+       "technical": 0.5991
+      }
+     },
+     "urgency": {
+      "type": "score",
+      "score": 1.7304,
+      "confidence": 0.8262,
+      "legend": {
+       "0": "Can wait",
+       "1": "This week",
+       "2": "Today"
+      },
+      "probabilities": {
+       "0": 0.0958,
+       "1": 0.078,
+       "2": 0.8262
+      }
+     },
+     "outage": {
+      "type": "noul",
+      "noul": 0.3069
+     }
+    },
+    "usage": {
+     "input_tokens": 300,
+     "output_tokens": 0
+    }
+   }
+  },
+  {
+   "id": "noul-custom",
+   "questions": [
+    {
+     "id": "refundable",
+     "option_ids": [
+      "true",
+      "false"
+     ],
+     "logits": [
+      0.4928723871707916,
+      -1.3707027435302734
+     ],
+     "probabilities": {
+      "true": 0.8657131195068359,
+      "false": 0.13428689539432526
+     }
+    }
+   ],
+   "response": {
+    "model": "Cloudflare/clef-2",
+    "answers": {
+     "refundable": {
+      "type": "noul",
+      "noul": 0.8657
+     }
+    },
+    "usage": {
+     "input_tokens": 168,
+     "output_tokens": 0
+    }
+   }
+  },
+  {
+   "id": "choice-unicode-12",
+   "questions": [
+    {
+     "id": "langue",
+     "option_ids": [
+      "deutsch",
+      "english",
+      "español",
+      "français",
+      "italiano",
+      "português",
+      "ελληνικά",
+      "русский",
+      "العربية",
+      "中文",
+      "日本語",
+      "한국어"
+     ],
+     "logits": [
+      0.4851415753364563,
+      -1.3981550931930542,
+      3.2572991847991943,
+      1.9296905994415283,
+      0.9516088366508484,
+      0.9229175448417664,
+      -2.664632797241211,
+      -1.2879090309143066,
+      1.265555500984192,
+      -0.5155400037765503,
+      -0.23801428079605103,
+      -0.5231376886367798
+     ],
+     "probabilities": {
+      "deutsch": 0.03553472086787224,
+      "english": 0.005404401570558548,
+      "español": 0.5683104991912842,
+      "français": 0.1506650745868683,
+      "italiano": 0.056654851883649826,
+      "português": 0.05505244806408882,
+      "ελληνικά": 0.0015230815624818206,
+      "русский": 0.006034300196915865,
+      "العربية": 0.07755010575056076,
+      "中文": 0.013063589110970497,
+      "日本語": 0.017242107540369034,
+      "한국어": 0.012964708730578423
+     }
+    }
+   ],
+   "response": {
+    "model": "Cloudflare/clef-2",
+    "answers": {
+     "langue": {
+      "type": "choice",
+      "choice": "español",
+      "confidence": 0.5683,
+      "probabilities": {
+       "français": 0.1507,
+       "日本語": 0.0172,
+       "español": 0.5683,
+       "deutsch": 0.0355,
+       "中文": 0.0131,
+       "العربية": 0.0776,
+       "русский": 0.006,
+       "português": 0.0551,
+       "한국어": 0.013,
+       "italiano": 0.0567,
+       "ελληνικά": 0.0015,
+       "english": 0.0054
+      }
+     }
+    },
+    "usage": {
+     "input_tokens": 390,
+     "output_tokens": 0
+    }
+   }
+  },
+  {
+   "id": "score-5",
+   "questions": [
+    {
+     "id": "satisfaction",
+     "option_ids": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4"
+     ],
+     "logits": [
+      -1.937934398651123,
+      1.9445500373840332,
+      2.4602489471435547,
+      2.055830478668213,
+      2.6569862365722656
+     ],
+     "probabilities": {
+      "0": 0.00352005148306489,
+      "1": 0.17087973654270172,
+      "2": 0.28619083762168884,
+      "3": 0.19099371135234833,
+      "4": 0.34841567277908325
+     }
+    }
+   ],
+   "response": {
+    "model": "Cloudflare/clef-2",
+    "answers": {
+     "satisfaction": {
+      "type": "score",
+      "score": 2.7099,
+      "confidence": 0.3484,
+      "legend": {
+       "0": "Very unhappy",
+       "1": "Unhappy",
+       "2": "Neutral",
+       "3": "Happy",
+       "4": "Very happy"
+      },
+      "probabilities": {
+       "0": 0.0035,
+       "1": 0.1709,
+       "2": 0.2862,
+       "3": 0.191,
+       "4": 0.3484
+      }
+     }
+    },
+    "usage": {
+     "input_tokens": 196,
+     "output_tokens": 0
+    }
+   }
+  },
+  {
+   "id": "nested-json",
+   "questions": [
+    {
+     "id": "healthy",
+     "option_ids": [
+      "true",
+      "false"
+     ],
+     "logits": [
+      0.7555473446846008,
+      1.3464096784591675
+     ],
+     "probabilities": {
+      "true": 0.35643699765205383,
+      "false": 0.6435629725456238
+     }
+    },
+    {
+     "id": "tier",
+     "option_ids": [
+      "bronze",
+      "gold",
+      "silver"
+     ],
+     "logits": [
+      -0.9558305740356445,
+      -1.807736873626709,
+      1.1308488845825195
+     ],
+     "probabilities": {
+      "bronze": 0.10543280839920044,
+      "gold": 0.044977735728025436,
+      "silver": 0.8495895266532898
+     }
+    }
+   ],
+   "response": {
+    "model": "Cloudflare/clef-2",
+    "answers": {
+     "healthy": {
+      "type": "noul",
+      "noul": 0.3564
+     },
+     "tier": {
+      "type": "choice",
+      "choice": "silver",
+      "confidence": 0.8496,
+      "probabilities": {
+       "gold": 0.045,
+       "silver": 0.8496,
+       "bronze": 0.1054
+      }
+     }
+    },
+    "usage": {
+     "input_tokens": 335,
+     "output_tokens": 0
+    }
+   }
+  },
+  {
+   "id": "mixed-ten",
+   "questions": [
+    {
+     "id": "q_noul_plain",
+     "option_ids": [
+      "true",
+      "false"
+     ],
+     "logits": [
+      2.8745839595794678,
+      -0.4102920889854431
+     ],
+     "probabilities": {
+      "true": 0.9639063477516174,
+      "false": 0.03609368950128555
+     }
+    },
+    {
+     "id": "q_noul_missing",
+     "option_ids": [
+      "true",
+      "false"
+     ],
+     "logits": [
+      -0.6307550072669983,
+      -1.3398568630218506
+     ],
+     "probabilities": {
+      "true": 0.6702026724815369,
+      "false": 0.32979732751846313
+     }
+    },
+    {
+     "id": "q_noul_empty",
+     "option_ids": [
+      "true",
+      "false"
+     ],
+     "logits": [
+      1.8746392726898193,
+      0.2903568148612976
+     ],
+     "probabilities": {
+      "true": 0.8298101425170898,
+      "false": 0.17018984258174896
+     }
+    },
+    {
+     "id": "q_choice",
+     "option_ids": [
+      "other",
+      "sales",
+      "support"
+     ],
+     "logits": [
+      3.4222066402435303,
+      1.2050453424453735,
+      3.9756813049316406
+     ],
+     "probabilities": {
+      "other": 0.35109850764274597,
+      "sales": 0.03824089094996452,
+      "support": 0.6106606721878052
+     }
+    },
+    {
+     "id": "q_choice_missing",
+     "option_ids": [
+      "no",
+      "yes"
+     ],
+     "logits": [
+      -1.7433208227157593,
+      -1.2825521230697632
+     ],
+     "probabilities": {
+      "no": 0.3868034780025482,
+      "yes": 0.6131964921951294
+     }
+    },
+    {
+     "id": "q_choice_empty",
+     "option_ids": [
+      "a",
+      "b",
+      "c"
+     ],
+     "logits": [
+      -0.8935307264328003,
+      2.7536919116973877,
+      4.315428733825684
+     ],
+     "probabilities": {
+      "a": 0.0044989995658397675,
+      "b": 0.17261745035648346,
+      "c": 0.8228835463523865
+     }
+    },
+    {
+     "id": "q_score",
+     "option_ids": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "logits": [
+      2.9877071380615234,
+      2.835326671600342,
+      0.7239782214164734,
+      0.489912748336792
+     ],
+     "probabilities": {
+      "0": 0.4890238642692566,
+      "1": 0.41990599036216736,
+      "2": 0.050839949399232864,
+      "3": 0.0402301587164402
+     }
+    },
+    {
+     "id": "q_score_missing",
+     "option_ids": [
+      "0",
+      "1"
+     ],
+     "logits": [
+      0.18556809425354004,
+      -2.936863422393799
+     ],
+     "probabilities": {
+      "0": 0.9578085541725159,
+      "1": 0.04219140112400055
+     }
+    },
+    {
+     "id": "q_noul_custom",
+     "option_ids": [
+      "true",
+      "false"
+     ],
+     "logits": [
+      0.22618919610977173,
+      -2.2368626594543457
+     ],
+     "probabilities": {
+      "true": 0.9215107560157776,
+      "false": 0.07848932594060898
+     }
+    },
+    {
+     "id": "q_noul_partial",
+     "option_ids": [
+      "true",
+      "false"
+     ],
+     "logits": [
+      -2.1122257709503174,
+      2.1841251850128174
+     ],
+     "probabilities": {
+      "true": 0.013435199856758118,
+      "false": 0.9865648746490479
+     }
+    }
+   ],
+   "response": {
+    "model": "Cloudflare/clef-2",
+    "answers": {
+     "q_noul_plain": {
+      "type": "noul",
+      "noul": 0.9639
+     },
+     "q_noul_missing": {
+      "type": "noul",
+      "noul": 0.6702
+     },
+     "q_noul_empty": {
+      "type": "noul",
+      "noul": 0.8298
+     },
+     "q_choice": {
+      "type": "choice",
+      "choice": "support",
+      "confidence": 0.6107,
+      "probabilities": {
+       "sales": 0.0382,
+       "support": 0.6107,
+       "other": 0.3511
+      }
+     },
+     "q_choice_missing": {
+      "type": "choice",
+      "choice": "yes",
+      "confidence": 0.6132,
+      "probabilities": {
+       "yes": 0.6132,
+       "no": 0.3868
+      }
+     },
+     "q_choice_empty": {
+      "type": "choice",
+      "choice": "c",
+      "confidence": 0.8229,
+      "probabilities": {
+       "b": 0.1726,
+       "a": 0.0045,
+       "c": 0.8229
+      }
+     },
+     "q_score": {
+      "type": "score",
+      "score": 0.6423,
+      "confidence": 0.489,
+      "legend": {
+       "0": "Rude",
+       "1": "Curt",
+       "2": "Neutral",
+       "3": "Polite"
+      },
+      "probabilities": {
+       "0": 0.489,
+       "1": 0.4199,
+       "2": 0.0508,
+       "3": 0.0402
+      }
+     },
+     "q_score_missing": {
+      "type": "score",
+      "score": 0.0422,
+      "confidence": 0.9578,
+      "legend": {
+       "0": "Low",
+       "1": "High"
+      },
+      "probabilities": {
+       "0": 0.9578,
+       "1": 0.0422
+      }
+     },
+     "q_noul_custom": {
+      "type": "noul",
+      "noul": 0.9215
+     },
+     "q_noul_partial": {
+      "type": "noul",
+      "noul": 0.0134
+     }
+    },
+    "usage": {
+     "input_tokens": 868,
+     "output_tokens": 0
+    }
+   }
+  },
+  {
+   "id": "long-text",
+   "questions": [
+    {
+     "id": "severity",
+     "option_ids": [
+      "0",
+      "1",
+      "2",
+      "3"
+     ],
+     "logits": [
+      -0.06910719722509384,
+      1.014866590499878,
+      1.670188546180725,
+      -1.3512309789657593
+     ],
+     "probabilities": {
+      "0": 0.10073349624872208,
+      "1": 0.2978089451789856,
+      "2": 0.5735092759132385,
+      "3": 0.027948250994086266
+     }
+    },
+    {
+     "id": "data_loss",
+     "option_ids": [
+      "true",
+      "false"
+     ],
+     "logits": [
+      4.259912014007568,
+      0.18319842219352722
+     ],
+     "probabilities": {
+      "true": 0.9833198189735413,
+      "false": 0.016680173575878143
+     }
+    },
+    {
+     "id": "owner",
+     "option_ids": [
+      "payments",
+      "platform",
+      "support"
+     ],
+     "logits": [
+      2.371509313583374,
+      1.6157828569412231,
+      -0.7528091073036194
+     ],
+     "probabilities": {
+      "payments": 0.6606607437133789,
+      "platform": 0.3102920651435852,
+      "support": 0.029047200456261635
+     }
+    }
+   ],
+   "response": {
+    "model": "Cloudflare/clef-2",
+    "answers": {
+     "severity": {
+      "type": "score",
+      "score": 1.5287,
+      "confidence": 0.5735,
+      "legend": {
+       "0": "Minor",
+       "1": "Moderate",
+       "2": "Serious",
+       "3": "Critical"
+      },
+      "probabilities": {
+       "0": 0.1007,
+       "1": 0.2978,
+       "2": 0.5735,
+       "3": 0.0279
+      }
+     },
+     "data_loss": {
+      "type": "noul",
+      "noul": 0.9833
+     },
+     "owner": {
+      "type": "choice",
+      "choice": "payments",
+      "confidence": 0.6607,
+      "probabilities": {
+       "platform": 0.3103,
+       "payments": 0.6607,
+       "support": 0.029
+      }
+     }
+    },
+    "usage": {
+     "input_tokens": 1523,
+     "output_tokens": 0
+    }
+   }
+  }
+ ]
+}
