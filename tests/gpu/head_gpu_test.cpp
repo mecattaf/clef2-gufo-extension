@@ -14,7 +14,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "common/safetensors_files.hpp"
@@ -46,40 +48,60 @@ struct Golden {
   std::vector<clef2::QuestionSpans> questions;
 };
 
-Golden LoadGolden(const fs::path& dir, const std::string& id) {
-  clef2::common::SafetensorsFiles files(dir, {id + ".safetensors"});
+// One record of tokens.json: question types and spans as the protocol encoder produces them.
+std::vector<clef2::QuestionSpans> RecordQuestions(const gufo::json::Value& record) {
+  std::vector<clef2::QuestionSpans> out;
+  const auto* questions = record.find("questions");
+  if (questions == nullptr || !questions->is_array()) throw std::runtime_error("record without questions");
+  auto span = [](const gufo::json::Value& v) {
+    return std::pair<std::uint32_t, std::uint32_t>{static_cast<std::uint32_t>(v.items().at(0).as_size()),
+                                                    static_cast<std::uint32_t>(v.items().at(1).as_size())};
+  };
+  for (const auto& q : questions->items()) {
+    clef2::QuestionSpans question;
+    question.type = static_cast<int>(q.member_size("type_id"));
+    question.question = span(*q.find("question_span"));
+    for (const auto& o : q.find("option_spans")->items()) question.options.push_back(span(o));
+    out.push_back(std::move(question));
+  }
+  return out;
+}
+
+// Goldens of the clef2-goldens package: tests/fixtures/head/<id>.safetensors holds hidden F32 [T][2048],
+// lexical.NN F32 [options][2048] and logits.NN F32 [options] for question NN (record order), made by
+// the official JointSchemaHead; the spans and types come from tokens.json for the same id.
+Golden LoadGolden(const fs::path& fixtures, const gufo::json::Value& record) {
+  const std::string id = record.member_str("id");
+  clef2::common::SafetensorsFiles files(fixtures / "head", {id + ".safetensors"});
   Golden g;
   g.id = id;
+  g.questions = RecordQuestions(record);
   const auto& hidden = files.Require("hidden");
   g.tokens = static_cast<std::uint32_t>(hidden.shape[0]);
+  Expect(g.tokens == record.member_size("token_count"), id + ": hidden rows equal token_count");
   g.hidden = Copy<float>(hidden);
-  g.lexical = Copy<float>(files.Require("lexical"));
-  g.logits = Copy<float>(files.Require("logits"));
-  const auto spans = Copy<std::int32_t>(files.Require("spans"));
-  const auto types = Copy<std::int32_t>(files.Require("types"));
-  const auto counts = Copy<std::int32_t>(files.Require("option_counts"));
-  std::size_t next_option = types.size();
-  for (std::size_t q = 0; q < types.size(); ++q) {
-    clef2::QuestionSpans question;
-    question.type = types[q];
-    question.question = {static_cast<std::uint32_t>(spans[2 * q]), static_cast<std::uint32_t>(spans[2 * q + 1])};
-    for (std::int32_t k = 0; k < counts[q]; ++k, ++next_option) {
-      question.options.push_back({static_cast<std::uint32_t>(spans[2 * next_option]),
-                                  static_cast<std::uint32_t>(spans[2 * next_option + 1])});
-    }
-    g.questions.push_back(std::move(question));
+  for (std::size_t q = 0; q < g.questions.size(); ++q) {
+    char suffix[8];
+    std::snprintf(suffix, sizeof suffix, ".%02zu", q);
+    const auto lexical = Copy<float>(files.Require(std::string("lexical") + suffix));
+    const auto logits = Copy<float>(files.Require(std::string("logits") + suffix));
+    Expect(logits.size() == g.questions[q].options.size(), id + ": logits per option");
+    g.lexical.insert(g.lexical.end(), lexical.begin(), lexical.end());
+    g.logits.insert(g.logits.end(), logits.begin(), logits.end());
   }
   return g;
 }
 
-std::vector<std::string> CaseIds(const fs::path& fixtures) {
-  const auto index = clef2::common::ReadJsonFile(fixtures / "head-tensors.json", std::size_t{1} << 20U);
-  const auto* cases = index.find("cases");
-  std::vector<std::string> ids;
-  if (cases != nullptr) {
-    for (const auto& [name, value] : cases->members()) ids.push_back(name);
+// Records of tokens.json that have a head golden file.
+std::vector<gufo::json::Value> GoldenRecords(const fs::path& fixtures) {
+  const auto tokens = clef2::common::ReadJsonFile(fixtures / "tokens.json", std::size_t{64} << 20U);
+  std::vector<gufo::json::Value> out;
+  const auto* records = tokens.find("records");
+  if (records == nullptr) throw std::runtime_error("tokens.json has no records");
+  for (const auto& r : records->items()) {
+    if (fs::exists(fixtures / "head" / (r.member_str("id") + ".safetensors"))) out.push_back(r);
   }
-  return ids;
+  return out;
 }
 
 }  // namespace
@@ -98,10 +120,11 @@ int main() {
       std::fprintf(stderr, "FAIL: load: %s\n", error.c_str());
       return 1;
     }
-    const auto ids = CaseIds(fs::path(fixtures));
-    Expect(ids.size() >= 3, "head-tensors.json lists at least three goldens");
-    for (const auto& id : ids) {
-      const Golden g = LoadGolden(fs::path(fixtures) / "head", id);
+    const auto records = GoldenRecords(fs::path(fixtures));
+    Expect(records.size() >= 3, "at least three head goldens");
+    for (const auto& record : records) {
+      const Golden g = LoadGolden(fs::path(fixtures), record);
+      const std::string id = g.id;
       float* device_hidden = nullptr;
       if (hipMalloc(reinterpret_cast<void**>(&device_hidden), g.hidden.size() * sizeof(float)) != hipSuccess ||
           hipMemcpy(device_hidden, g.hidden.data(), g.hidden.size() * sizeof(float), hipMemcpyHostToDevice) !=
