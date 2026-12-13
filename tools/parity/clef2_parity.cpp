@@ -161,6 +161,10 @@ int main(int argc, char** argv) {
   bool g1_ok = true;
   std::size_t g3_questions = 0, g3_agree = 0, g3_checked = 0, prob_count = 0;
   double max_diff = 0, sum_diff = 0, cos_sum = 0, cos_min = 2;
+  struct {
+    std::size_t questions = 0, checked = 0, agree = 0, count = 0;
+    double max = 0, sum = 0;
+  } f;  // against the reference's logits_f32_head (reported only)
   std::size_t cos_count = 0;
   Value per_request = Value::array(), table = Value::array();
 
@@ -278,6 +282,30 @@ int main(int argc, char** argv) {
         line["argmax_agrees"] = ref_top == dev_top;
         line["max_abs_prob_diff"] = Number(q_max);
         line["mean_abs_prob_diff"] = Number(q_sum / static_cast<double>(ref_p.size()));
+        // Reported only: the same comparison against the reference's float32 head on the
+        // same reference hidden state (the head arithmetic the device runs).
+        if (const Value* f32 = rq.find("logits_f32_head")) {
+          const std::vector<float> f_logits = FloatsOf(*f32);
+          if (f_logits.size() == outcome.logits[q].size()) {
+            const auto f_p = clef2::SoftmaxF32(f_logits);
+            std::vector<double> f_sorted = f_p;
+            std::sort(f_sorted.rbegin(), f_sorted.rend());
+            const double f_margin = f_sorted.size() > 1 ? f_sorted[0] - f_sorted[1] : 1.0;
+            const auto f_top = std::max_element(f_p.begin(), f_p.end()) - f_p.begin();
+            double fq_max = 0;
+            for (std::size_t o = 0; o < f_p.size(); ++o) {
+              const double d = std::abs(f_p[o] - dev_p[o]);
+              fq_max = std::max(fq_max, d);
+              f.max = std::max(f.max, d);
+              f.sum += d;
+              ++f.count;
+            }
+            ++f.questions;
+            if (f_margin >= args.margin) { ++f.checked; if (f_top == dev_top) ++f.agree; }
+            line["f32_head_argmax_agrees"] = f_top == dev_top;
+            line["f32_head_max_abs_prob_diff"] = Number(fq_max);
+          }
+        }
         table.push_back(line);
       }
     }
@@ -324,6 +352,13 @@ int main(int argc, char** argv) {
   g3["thresholds"]["max_abs_prob_diff"] = args.max_prob_diff;
   g3["thresholds"]["mean_abs_prob_diff"] = args.mean_prob_diff;
   g3["table"] = table;
+  Value g3f = Value::object();
+  g3f["note"] = "reported only: same comparison against the reference float32 head (logits_f32_head)";
+  g3f["questions"] = f.questions;
+  g3f["questions_with_margin"] = f.checked;
+  g3f["argmax_agree"] = f.agree;
+  g3f["max_abs_prob_diff"] = Number(f.max);
+  g3f["mean_abs_prob_diff"] = Number(f.count ? f.sum / static_cast<double>(f.count) : 0.0);
   Value g4 = Value::object();
   g4["positions"] = cos_count;
   if (cos_count) {
@@ -335,6 +370,7 @@ int main(int argc, char** argv) {
   metrics["context"] = static_cast<double>(args.context);
   metrics["G1"] = g1;
   metrics["G3"] = g3;
+  metrics["G3_f32_head"] = g3f;
   metrics["G4"] = g4;
   metrics["requests"] = per_request;
   WriteFile(fs::path(args.out) / "metrics.json", metrics.dump() + "\n");
