@@ -91,6 +91,35 @@
         "testing"
       ],
       "role": "test"
+    },
+    "clef2_trunk_tensor_map_test": {
+      "requires": [
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "clef2_trunk_q8_test": {
+      "requires": [
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "clef2_trunk_ngram_extent_test": {
+      "requires": [
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "clef2_trunk_load_test": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
     }
   },
   "tests": [
@@ -105,6 +134,22 @@
     {
       "target": "clef2_head_gpu_test",
       "ctest": "clef2\\.gpu\\.head"
+    },
+    {
+      "target": "clef2_trunk_tensor_map_test",
+      "ctest": "clef2\\.tensor_map"
+    },
+    {
+      "target": "clef2_trunk_q8_test",
+      "ctest": "clef2\\.q8"
+    },
+    {
+      "target": "clef2_trunk_ngram_extent_test",
+      "ctest": "clef2\\.ngram_extent"
+    },
+    {
+      "target": "clef2_trunk_load_test",
+      "ctest": "clef2\\.trunk_load"
     }
   ],
   "licenses": [
