@@ -57,7 +57,7 @@ Golden LoadGolden(const fs::path& dir, const std::string& id) {
   Golden g;
   g.id = id;
   const auto& hidden = files.Require("hidden");
-  g.tokens = static_cast<std::uint32_t>(hidden.shape.at(0));
+  g.tokens = static_cast<std::uint32_t>(hidden.shape[0]);
   g.hidden = Copy<float>(hidden);
   g.lexical = Copy<float>(files.Require("lexical"));
   g.logits = Copy<float>(files.Require("logits"));

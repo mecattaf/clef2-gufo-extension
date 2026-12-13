@@ -51,7 +51,7 @@ Golden LoadGolden(const fs::path& dir, const std::string& id) {
   Golden g;
   g.id = id;
   const auto& hidden = files.Require("hidden");
-  g.tokens = static_cast<std::uint32_t>(hidden.shape.at(0));
+  g.tokens = static_cast<std::uint32_t>(hidden.shape[0]);
   g.hidden = Copy<float>(hidden);
   g.lexical = Copy<float>(files.Require("lexical"));
   g.logits = Copy<float>(files.Require("logits"));
@@ -80,17 +80,6 @@ std::vector<std::string> CaseIds(const fs::path& fixtures) {
     for (const auto& [name, value] : cases->members()) ids.push_back(name);
   }
   return ids;
-}
-
-// Writes a safetensors file holding one BF16 scalar named `name`.
-void WriteOneTensorFile(const fs::path& path, const std::string& name) {
-  const std::string header = "{\"" + name + "\":{\"dtype\":\"BF16\",\"shape\":[1],\"data_offsets\":[0,2]}}";
-  std::ofstream out(path, std::ios::binary);
-  const std::uint64_t n = header.size();
-  out.write(reinterpret_cast<const char*>(&n), sizeof n);
-  out << header;
-  const char zero[2] = {0, 0};
-  out.write(zero, 2);
 }
 
 }  // namespace
