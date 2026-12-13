@@ -1,0 +1,10 @@
+clef2: tokens=260 trunk=7.007s head=0.109s
+clef2: tokens=300 trunk=8.053s head=0.010s
+clef2: tokens=168 trunk=4.503s head=0.007s
+clef2: tokens=390 trunk=10.480s head=0.010s
+clef2: tokens=196 trunk=6.402s head=0.007s
+clef2: tokens=335 trunk=8.991s head=0.011s
+clef2: tokens=868 trunk=23.311s head=0.019s
+clef2: tokens=1523 trunk=40.974s head=0.027s
+clef2_parity: G1 pass, G3 FAIL (22/22 argmax, max 0.12506, mean 0.0140023), G4 reported; metrics in <kit-out>/clef2-all-20261213T034121Z/parity-run/parity/metrics.json
+clef2_parity rc=1

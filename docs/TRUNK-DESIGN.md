@@ -33,8 +33,11 @@ Each claim carries one label:
 - Not run on the CPU: the routed gate/up Q8_0 conversion. It holds 22.8 GB,
   which is over the CPU test's memory cap; `clef2.q8` covers the quantizer
   itself.
-- Never run, because they need the GPU: `Upload`, `CaptureStages` and
-  `Trunk::Run`.
+- [measured] On the GPU (docs/QUALITY.md section 4): the routed gate/up
+  conversion, `Upload`, `CaptureStages` and `Trunk::Run` load the release in
+  about 62 s, capture one hidden row per decode pass (27 ms per token), and
+  give the official answers on 8 requests; the head's input rows match the
+  reference to the precision the reference itself has (QUALITY section 5).
 
 ## What `clef2::Trunk` does
 
@@ -58,7 +61,7 @@ them from the mapped release file; the head never reaches the device.
 
 Decision: the output head gets a `format_state`, and `Stages::Linear`
 reads that head's input rows. This is the plan's decision 1, kept after a
-check against the source [read]. It is also recorded in STATUS.md.
+check against the source [read]. It was confirmed on the device (docs/QUALITY.md section 4).
 
 1. `Clef2WeightSource::BindTrunk` gives `ModelWeights::output` a `format_state`,
    `HeadCaptureState()`, and no payload: type kI32, cols 2048, rows 248320.
@@ -356,8 +359,8 @@ The error string `Trunk::Load` returns names the stage.
 - Wrong hidden states with a clean load: look at the conversions in
   weight_source.cpp in this order: value-head reorder (DeltaNet), (1 + w)
   fold, gate/up split, then `Trunk::Run`'s n-gram read-failure count. The
-  layouts were read from the HF reference (above), but the reorders have
-  never run against device kernels.
+  layouts were read from the HF reference (above) and have run on the
+  device (QUALITY section 4).
 
 ## Deviations from the plan
 

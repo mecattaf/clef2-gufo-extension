@@ -1,0 +1,54 @@
+{
+ "reference": "clef2-ref-f32",
+ "field": "logits",
+ "requests": [
+  "nested-json",
+  "readme-invoice"
+ ],
+ "questions": 4,
+ "questions_with_margin": 4,
+ "argmax_agree": 4,
+ "max_abs_prob_diff": 0.0,
+ "mean_abs_prob_diff": 0.0,
+ "pass": true,
+ "thresholds": {
+  "margin": 0.1,
+  "max_abs_prob_diff": 0.05,
+  "mean_abs_prob_diff": 0.015
+ },
+ "G4": {
+  "positions": 595,
+  "cosine_mean": 1.0,
+  "cosine_min": 0.9999999999999998
+ },
+ "table": [
+  {
+   "request": "nested-json",
+   "question": "healthy",
+   "reference_margin": 0.754464328289032,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.0
+  },
+  {
+   "request": "nested-json",
+   "question": "tier",
+   "reference_margin": 0.6032594442367554,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.0
+  },
+  {
+   "request": "readme-invoice",
+   "question": "status",
+   "reference_margin": 0.9966609477996826,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.0
+  },
+  {
+   "request": "readme-invoice",
+   "question": "large",
+   "reference_margin": 0.996661365032196,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.0
+  }
+ ]
+}

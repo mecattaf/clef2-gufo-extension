@@ -1,7 +1,7 @@
 # Gufo experimental and family headers
 
 Every `gufo/ext/experimental/**` and `gufo/ext/families/**` header this tree includes, with the files that
-include it. The table is produced by `tools/dev/lint_release.py --headers` in the development tree.
+include it. The table is produced by the development tree's release lint, which is not part of the release.
 
 | Header | Included by |
 | --- | --- |

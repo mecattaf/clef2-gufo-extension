@@ -3,7 +3,7 @@
 Development-only (names hosts and paths; left out of the published commit, see RECIPES.md section 5).
 State at the end of the integration round, 2026-12-13.
 
-**First lines for the hardware agent.** The trunk is NOT `blocked-hidden` (the capture route is written and compiled).
+**(Pre-device notes below; section 0 is the device run.) First lines for the hardware agent.** The trunk is NOT `blocked-hidden` (the capture route is written and compiled).
 The reference is NOT `waiting-weights`: it is captured (8 requests, 23 questions) at
 `/var/tmp/extension-tests/data/clef2-ref` and in `tests/fixtures/reference/`. The full release is staged on compute-host
 (`tools/kit/check-release.sh` says `OK: 50 files`). Nothing has run on the GPU. Do these, in order:
@@ -16,6 +16,30 @@ The reference is NOT `waiting-weights`: it is captured (8 requests, 23 questions
 5. For G3, `clef2_parity` compares against the reference `logits` (BF16 head). The device runs the float32 head,
    which differs from that by up to 0.049 in logit; if the probability gate is tight, compare against the
    `logits_f32_head` field of `tests/fixtures/reference/*.json` and say so in QUALITY.
+
+## 0. Device run, 2026-12-13 (hardware round)
+
+Kit job `clef2-all-20261213T034121Z` (compute-host `gpu-kit/out/`), need 72 GiB declared, measured peak 61.5 GiB: smoke rc 0,
+parity rc 1 (G3 max bound only), serve loaded but POST 404 (served name; fixed in README and `tools/kit/clef2-serve.sh`).
+4 min 10 s of device time. Receipts copied (paths scrubbed) to `docs/evidence/device-20261213/`.
+
+| Gate / figure | Result | Kit dir |
+| --- | --- | --- |
+| G1 | pass 8/8 | clef2-all-20261213T034121Z/parity-run |
+| G2 | pass, 2.4e-6 | clef2-all-20261213T034121Z/parity-run/g2.json |
+| G3 vs BF16 ref | argmax 22/22, mean 0.0140, max 0.125 (gate 0.05 missed) | clef2-all-20261213T034121Z/parity-run/metrics.json |
+| G3 vs f32 ref | argmax 23/23, mean 0.0120, max 0.194 (missed) | `$W/clef2-gates/device-vs-f32.json` |
+| BF16 ref vs f32 ref | max 0.257, mean 0.0200 | `$W/clef2-gates/bf16ref-vs-f32.json` |
+| Load | 62 s cold, 36.9 s warm | smoke/, serve/serve.log |
+| Memory | GTT 42.3 GB steady, RSS 1.8 GB; peak MemAvailable drop 61.5 GiB | mem.tsv |
+| Speed | 27.6 ms/token clean (smoke), 26.9 ms/token under CPU overlap | smoke/decide.err, parity |
+
+CPU-lane jobs: `clef2-ref-f32-20261213T035045Z` (2 requests, f32, 190 s) and `clef2-ref-f32all-*` (8 requests, 231 s,
+peak 8.8 GiB anon) wrote `$W/data/clef2-ref-f32` (fixtures copied to `tests/fixtures/reference-f32/`).
+
+Finding: the per-position hidden cosine pattern (1.000 at positions 0-2, then ~0.95) is the reference's own arithmetic
+spread, not a device fault: BF16-autocast reference disagrees with itself across prompt lengths (cos 0.828 on a shared
+prefix), f32 reference 0.998, device bit-identical. Decision: file with G3 max bound stated as not met (NIGHT-RULES a).
 
 ## 1. Build and tests (measured this round)
 

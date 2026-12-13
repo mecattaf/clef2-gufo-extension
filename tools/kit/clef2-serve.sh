@@ -12,7 +12,7 @@ PORT=${CLEF2_PORT:-18141}
 URL=http://127.0.0.1:$PORT
 REQ=$SRC/tools/kit/requests/readme-invoice.json
 cp "$REQ" "$OUT/request.json"
-"$GUFO" serve decision --model "$MODEL" --clef2-context "$CONTEXT" --served-model-name clef-2 \
+"$GUFO" serve decision --model "$MODEL" --clef2-context "$CONTEXT" --served-model-name clef-2 --served-model-name Cloudflare/clef-2 \
   --host 127.0.0.1 --port "$PORT" > "$OUT/serve.log" 2>&1 &
 SP=$!
 clef2_sample_memory "$OUT" "$SP" &

@@ -1,0 +1,123 @@
+{
+ "id": "long-text",
+ "arithmetic": "f32",
+ "tokens": 1523,
+ "revision": "0fe0dd34811ce7402715d7f37ea48ae3147394df",
+ "hidden_shape": [
+  1523,
+  2048
+ ],
+ "hidden_f32_sha256": "23d35f534afc1c74ec9b737836873f495a77ec47824cabddf40ea92c245d4b74",
+ "input_ids_sha256": "1226a0cc577b78864dfd4e12b9c7589e41e0e9a9803dfc14c80775e27a46765f",
+ "questions": [
+  {
+   "id": "severity",
+   "option_ids": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "logits": [
+    -2.8275718688964844,
+    0.030014008283615112,
+    0.7325015068054199,
+    -2.529240846633911
+   ],
+   "logits_f32_head": [
+    -2.8275718688964844,
+    0.030014008283615112,
+    0.7325015068054199,
+    -2.529240846633911
+   ],
+   "probabilities": {
+    "0": 0.018204057589173317,
+    "1": 0.31710419058799744,
+    "2": 0.6401597857475281,
+    "3": 0.024531926959753036
+   }
+  },
+  {
+   "id": "data_loss",
+   "option_ids": [
+    "true",
+    "false"
+   ],
+   "logits": [
+    -3.6334595680236816,
+    1.2182668447494507
+   ],
+   "logits_f32_head": [
+    -3.6334595680236816,
+    1.2182668447494507
+   ],
+   "probabilities": {
+    "true": 0.007754274178296328,
+    "false": 0.9922457337379456
+   }
+  },
+  {
+   "id": "owner",
+   "option_ids": [
+    "payments",
+    "platform",
+    "support"
+   ],
+   "logits": [
+    -0.20616358518600464,
+    -0.7752358913421631,
+    -3.653777599334717
+   ],
+   "logits_f32_head": [
+    -0.20616358518600464,
+    -0.7752358913421631,
+    -3.653777599334717
+   ],
+   "probabilities": {
+    "payments": 0.6258324384689331,
+    "platform": 0.3542526364326477,
+    "support": 0.019914910197257996
+   }
+  }
+ ],
+ "response": {
+  "model": "Cloudflare/clef-2",
+  "answers": {
+   "severity": {
+    "type": "score",
+    "score": 1.671,
+    "confidence": 0.6402,
+    "legend": {
+     "0": "Minor",
+     "1": "Moderate",
+     "2": "Serious",
+     "3": "Critical"
+    },
+    "probabilities": {
+     "0": 0.0182,
+     "1": 0.3171,
+     "2": 0.6402,
+     "3": 0.0245
+    }
+   },
+   "data_loss": {
+    "type": "noul",
+    "noul": 0.0078
+   },
+   "owner": {
+    "type": "choice",
+    "choice": "payments",
+    "confidence": 0.6258,
+    "probabilities": {
+     "platform": 0.3543,
+     "payments": 0.6258,
+     "support": 0.0199
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 1523,
+   "output_tokens": 0
+  }
+ }
+}

@@ -1,0 +1,7 @@
+job clef2-all start 2026-12-13T03:41:21Z lane=gpu payload=<checkout>/tools/kit/clef2-all.sh max=6000 need=72GiB wait=3600s
+waiting: the lane is in use (03:41:41Z)
+admitted: slot=gpu need=72GiB running cpu jobs=0GiB device share=0GiB at 03:43:20Z
+decide rc=0 seconds=69.4 peak_rss_kib=28283368
+smoke rc=0 seconds=70 end=2026-12-13T03:44:30Z
+parity-run rc=1 seconds=142 end=2026-12-13T03:46:52Z
+serve rc=1 seconds=38 end=2026-12-13T03:47:30Z

@@ -12,8 +12,10 @@ a 109-million-parameter joint schema head scores the options of every question a
 This is an independent port. It is not made, endorsed or supported by Cloudflare, the Qwen team or
 the Gufo project.
 
-> **Status.** Version 0.1.0. What was measured and what was not is in [docs/QUALITY.md](docs/QUALITY.md).
-> Only Linux x86-64 with gfx1151 and Gufo 0.41.0 (extension API 0.3.76) is targeted. Text only.
+> **Status.** Version 0.1.0, run on the device (Strix Halo, gfx1151, Gufo 0.41.0, extension API 0.3.76). On the
+> 8 reference requests: same tokens and spans as the official encoder, the native head equal to the official head
+> to 2.4e-6, the same answer on all 22 questions with a clear reference margin, mean probability difference 0.014.
+> What was measured and what was not is in [docs/QUALITY.md](docs/QUALITY.md). Text only.
 
 ## Weights
 
@@ -37,10 +39,12 @@ Face (resumable, pinned by revision and SHA-256).
 
 ```sh
 gufo decide --model <model-directory> --request request.json
-gufo serve decision --model <model-directory>
+gufo serve decision --model <model-directory> --served-model-name clef-2 --served-model-name Cloudflare/clef-2
 ```
 
-`<model-directory>` is the directory `gufo model install` reports for `clef-2`. Options:
+`<model-directory>` is the directory `gufo model install` reports for `clef-2`. The server answers a
+request whose `model` is one of its served names: the official request body says `Cloudflare/clef-2`,
+so serve that name too (the option is repeatable), or send `"model": "clef-2"`. Options:
 `--clef2-context N` (longest prompt in tokens, default 16384, the official limit) and
 `--clef2-max-state-tokens N`.
 
@@ -113,10 +117,11 @@ for that request; nothing is answered partially.
 - Text only. Images and video are rejected with an error: the vision tower is not loaded.
 - **One decode pass per input token.** Gufo 0.41.0 has no hook for the final hidden state of every prompt
   position, so the trunk is run one token per pass and the hidden row is taken from the output head's input.
-  A request costs about its token count times the decode step (tens of milliseconds per token expected, not
-  yet measured): a few hundred tokens take seconds, a 16,384-token prompt minutes.
+  Measured: 27 ms per input token (about 37 tokens per second), so the 260-token README request answers in
+  7.3 s and a 1,523-token request in 41 s; a 16,384-token prompt would take about 7.5 minutes (not run).
 - One request at a time per process.
-- Memory: about 39 GB on the device after load, about 25 GB of host memory during load, about 64 GB at the peak.
+- Memory (measured): 42.3 GB of GPU memory (GTT) and 1.8 GB of process memory once loaded; 66 GB at the peak
+  of the load (28.3 GB of host staging while the GPU copy fills). Loading takes about 37 to 62 s from local NVMe.
   Nothing else large may be resident in the 128 GB of shared memory while it loads.
 - No CPU provider. The extension registers a HIP provider only.
 - No speculative decoding, no multi-token prediction, no batching.

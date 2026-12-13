@@ -1,0 +1,79 @@
+{
+ "id": "nested-json",
+ "arithmetic": "f32",
+ "tokens": 335,
+ "revision": "0fe0dd34811ce7402715d7f37ea48ae3147394df",
+ "hidden_shape": [
+  335,
+  2048
+ ],
+ "hidden_f32_sha256": "b09a03bb2dc6d0a049aed69f0c1832b75ec0521cd84b1d569322f4e32d04fae2",
+ "input_ids_sha256": "af3e97e33665a98092509135281bc72aa6504cf5e5b5114f047ab6e85914a8b3",
+ "questions": [
+  {
+   "id": "healthy",
+   "option_ids": [
+    "true",
+    "false"
+   ],
+   "logits": [
+    1.009039044380188,
+    -0.9574379324913025
+   ],
+   "logits_f32_head": [
+    1.009039044380188,
+    -0.9574379324913025
+   ],
+   "probabilities": {
+    "true": 0.8772321343421936,
+    "false": 0.12276779115200043
+   }
+  },
+  {
+   "id": "tier",
+   "option_ids": [
+    "bronze",
+    "gold",
+    "silver"
+   ],
+   "logits": [
+    -0.07969403266906738,
+    -4.312123775482178,
+    -1.4985264539718628
+   ],
+   "logits_f32_head": [
+    -0.07969403266906738,
+    -4.312123775482178,
+    -1.4985264539718628
+   ],
+   "probabilities": {
+    "bronze": 0.7958529591560364,
+    "gold": 0.01155345980077982,
+    "silver": 0.1925935596227646
+   }
+  }
+ ],
+ "response": {
+  "model": "Cloudflare/clef-2",
+  "answers": {
+   "healthy": {
+    "type": "noul",
+    "noul": 0.8772
+   },
+   "tier": {
+    "type": "choice",
+    "choice": "bronze",
+    "confidence": 0.7959,
+    "probabilities": {
+     "gold": 0.0116,
+     "silver": 0.1926,
+     "bronze": 0.7959
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 335,
+   "output_tokens": 0
+  }
+ }
+}
