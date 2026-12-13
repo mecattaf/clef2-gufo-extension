@@ -1,0 +1,10 @@
+{
+ "step": "clef2-all",
+ "rc": 1,
+ "started": "2026-12-13T03:41:21Z",
+ "ended": "2026-12-13T03:47:30Z",
+ "peak_gtt": 42340982784,
+ "min_avail_kib": 45128988,
+ "contention": false,
+ "note": "payload finished"
+}

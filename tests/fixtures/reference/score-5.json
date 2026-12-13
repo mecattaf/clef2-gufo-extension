@@ -1,0 +1,73 @@
+{
+ "id": "score-5",
+ "arithmetic": "bf16-autocast",
+ "tokens": 196,
+ "revision": "0fe0dd34811ce7402715d7f37ea48ae3147394df",
+ "hidden_shape": [
+  196,
+  2048
+ ],
+ "hidden_f32_sha256": "093aed934495f7e13cc0aa30625ccf7a1043e2ddced6ea467fb0e582e3577a4a",
+ "input_ids_sha256": "6d3a94edc3898efb585c3e7424d25368118adf4d74e9c50708bcaf602dc40ab3",
+ "questions": [
+  {
+   "id": "satisfaction",
+   "option_ids": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "logits": [
+    -3.46875,
+    -1.03125,
+    1.546875,
+    -0.625,
+    -3.6875
+   ],
+   "logits_f32_head": [
+    -3.475489377975464,
+    -1.0326822996139526,
+    1.5503195524215698,
+    -0.6283750534057617,
+    -3.6786751747131348
+   ],
+   "probabilities": {
+    "0": 0.005519424565136433,
+    "1": 0.06316646933555603,
+    "2": 0.8320550322532654,
+    "3": 0.09482409805059433,
+    "4": 0.004434981849044561
+   }
+  }
+ ],
+ "response": {
+  "model": "Cloudflare/clef-2",
+  "answers": {
+   "satisfaction": {
+    "type": "score",
+    "score": 2.0295,
+    "confidence": 0.8321,
+    "legend": {
+     "0": "Very unhappy",
+     "1": "Unhappy",
+     "2": "Neutral",
+     "3": "Happy",
+     "4": "Very happy"
+    },
+    "probabilities": {
+     "0": 0.0055,
+     "1": 0.0632,
+     "2": 0.8321,
+     "3": 0.0948,
+     "4": 0.0044
+    }
+   }
+  },
+  "usage": {
+   "input_tokens": 196,
+   "output_tokens": 0
+  }
+ }
+}

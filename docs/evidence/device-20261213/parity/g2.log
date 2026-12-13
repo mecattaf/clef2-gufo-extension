@@ -1,0 +1,10 @@
+choice-unicode-12: max abs logit diff 9.537e-07 over 1 questions
+long-text: max abs logit diff 1.431e-06 over 3 questions
+mixed-ten: max abs logit diff 1.431e-06 over 10 questions
+nested-json: max abs logit diff 9.537e-07 over 2 questions
+noul-custom: max abs logit diff 3.576e-07 over 1 questions
+readme-checkout: max abs logit diff 2.384e-06 over 3 questions
+readme-invoice: max abs logit diff 1.431e-06 over 2 questions
+score-5: max abs logit diff 1.431e-06 over 1 questions
+G2 pass: worst 2.384e-06 (threshold 0.002)
+head_on_dump rc=0

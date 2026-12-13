@@ -1,0 +1,1 @@
+{"model":"Cloudflare/clef-2","answers":{"healthy":{"type":"noul","noul":0.8983},"tier":{"type":"choice","choice":"bronze","confidence":0.8178,"probabilities":{"gold":0.0133,"silver":0.1689,"bronze":0.8178}}},"usage":{"input_tokens":335,"output_tokens":0}}

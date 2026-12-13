@@ -1,0 +1,1 @@
+{"model":"Cloudflare/clef-2","answers":{"satisfaction":{"type":"score","score":2.0387,"confidence":0.8278,"legend":{"0":"Very unhappy","1":"Unhappy","2":"Neutral","3":"Happy","4":"Very happy"},"probabilities":{"0":0.0056,"1":0.0608,"2":0.8278,"3":0.1012,"4":0.0047}}},"usage":{"input_tokens":196,"output_tokens":0}}

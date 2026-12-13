@@ -1,0 +1,112 @@
+{
+ "id": "readme-checkout",
+ "arithmetic": "f32",
+ "tokens": 300,
+ "revision": "0fe0dd34811ce7402715d7f37ea48ae3147394df",
+ "hidden_shape": [
+  300,
+  2048
+ ],
+ "hidden_f32_sha256": "b7603c47bef6de2820e5b832eacb50bce3d92534bcb13ea840dd16161c429548",
+ "input_ids_sha256": "569b7526d09dc4504d4bc99d5f23b7c723241a09d9a39c0575c4337b637000df",
+ "questions": [
+  {
+   "id": "department",
+   "option_ids": [
+    "billing",
+    "technical"
+   ],
+   "logits": [
+    -3.5323123931884766,
+    0.6627611517906189
+   ],
+   "logits_f32_head": [
+    -3.5323123931884766,
+    0.6627611517906189
+   ],
+   "probabilities": {
+    "billing": 0.014845911413431168,
+    "technical": 0.9851540923118591
+   }
+  },
+  {
+   "id": "urgency",
+   "option_ids": [
+    "0",
+    "1",
+    "2"
+   ],
+   "logits": [
+    -5.175417900085449,
+    -4.1277899742126465,
+    -0.9295023083686829
+   ],
+   "logits_f32_head": [
+    -5.175417900085449,
+    -4.1277899742126465,
+    -0.9295023083686829
+   ],
+   "probabilities": {
+    "0": 0.013573949225246906,
+    "1": 0.03869770094752312,
+    "2": 0.9477283358573914
+   }
+  },
+  {
+   "id": "outage",
+   "option_ids": [
+    "true",
+    "false"
+   ],
+   "logits": [
+    1.4865549802780151,
+    -2.6342129707336426
+   ],
+   "logits_f32_head": [
+    1.4865549802780151,
+    -2.6342129707336426
+   ],
+   "probabilities": {
+    "true": 0.9840272665023804,
+    "false": 0.015972770750522614
+   }
+  }
+ ],
+ "response": {
+  "model": "Cloudflare/clef-2",
+  "answers": {
+   "department": {
+    "type": "choice",
+    "choice": "technical",
+    "confidence": 0.9852,
+    "probabilities": {
+     "billing": 0.0148,
+     "technical": 0.9852
+    }
+   },
+   "urgency": {
+    "type": "score",
+    "score": 1.9342,
+    "confidence": 0.9477,
+    "legend": {
+     "0": "Can wait",
+     "1": "This week",
+     "2": "Today"
+    },
+    "probabilities": {
+     "0": 0.0136,
+     "1": 0.0387,
+     "2": 0.9477
+    }
+   },
+   "outage": {
+    "type": "noul",
+    "noul": 0.984
+   }
+  },
+  "usage": {
+   "input_tokens": 300,
+   "output_tokens": 0
+  }
+ }
+}

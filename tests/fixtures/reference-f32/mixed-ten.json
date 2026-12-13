@@ -1,0 +1,308 @@
+{
+ "id": "mixed-ten",
+ "arithmetic": "f32",
+ "tokens": 868,
+ "revision": "0fe0dd34811ce7402715d7f37ea48ae3147394df",
+ "hidden_shape": [
+  868,
+  2048
+ ],
+ "hidden_f32_sha256": "cfab0ec970aa4d2103d69937d957eba7e3f73c33c54e2f740d4b1f1081641a67",
+ "input_ids_sha256": "bc7946893ad8912074932bc8cff4875aec7f38496f8995f711e725af27214b8b",
+ "questions": [
+  {
+   "id": "q_noul_plain",
+   "option_ids": [
+    "true",
+    "false"
+   ],
+   "logits": [
+    0.8029624223709106,
+    -3.5740303993225098
+   ],
+   "logits_f32_head": [
+    0.8029624223709106,
+    -3.5740303993225098
+   ],
+   "probabilities": {
+    "true": 0.9875927567481995,
+    "false": 0.012407209724187851
+   }
+  },
+  {
+   "id": "q_noul_missing",
+   "option_ids": [
+    "true",
+    "false"
+   ],
+   "logits": [
+    -2.607072591781616,
+    0.5072232484817505
+   ],
+   "logits_f32_head": [
+    -2.607072591781616,
+    0.5072232484817505
+   ],
+   "probabilities": {
+    "true": 0.0425213985145092,
+    "false": 0.9574785828590393
+   }
+  },
+  {
+   "id": "q_noul_empty",
+   "option_ids": [
+    "true",
+    "false"
+   ],
+   "logits": [
+    -3.7803244590759277,
+    1.1878983974456787
+   ],
+   "logits_f32_head": [
+    -3.7803244590759277,
+    1.1878983974456787
+   ],
+   "probabilities": {
+    "true": 0.006907454691827297,
+    "false": 0.9930925369262695
+   }
+  },
+  {
+   "id": "q_choice",
+   "option_ids": [
+    "other",
+    "sales",
+    "support"
+   ],
+   "logits": [
+    -2.6252517700195312,
+    -2.1764564514160156,
+    -5.350585460662842
+   ],
+   "logits_f32_head": [
+    -2.6252517700195312,
+    -2.1764564514160156,
+    -5.350585460662842
+   ],
+   "probabilities": {
+    "other": 0.37994664907455444,
+    "sales": 0.5951575636863708,
+    "support": 0.02489575371146202
+   }
+  },
+  {
+   "id": "q_choice_missing",
+   "option_ids": [
+    "no",
+    "yes"
+   ],
+   "logits": [
+    -2.909743547439575,
+    -3.802109718322754
+   ],
+   "logits_f32_head": [
+    -2.909743547439575,
+    -3.802109718322754
+   ],
+   "probabilities": {
+    "no": 0.709378182888031,
+    "yes": 0.2906217575073242
+   }
+  },
+  {
+   "id": "q_choice_empty",
+   "option_ids": [
+    "a",
+    "b",
+    "c"
+   ],
+   "logits": [
+    -5.467339515686035,
+    -5.0901570320129395,
+    -4.640052795410156
+   ],
+   "logits_f32_head": [
+    -5.467339515686035,
+    -5.0901570320129395,
+    -4.640052795410156
+   ],
+   "probabilities": {
+    "a": 0.21073593199253082,
+    "b": 0.30728888511657715,
+    "c": 0.48197516798973083
+   }
+  },
+  {
+   "id": "q_score",
+   "option_ids": [
+    "0",
+    "1",
+    "2",
+    "3"
+   ],
+   "logits": [
+    -5.080111026763916,
+    -3.721456527709961,
+    -0.677090585231781,
+    1.133328914642334
+   ],
+   "logits_f32_head": [
+    -5.080111026763916,
+    -3.721456527709961,
+    -0.677090585231781,
+    1.133328914642334
+   ],
+   "probabilities": {
+    "0": 0.0017064716666936874,
+    "1": 0.006639803294092417,
+    "2": 0.13941404223442078,
+    "3": 0.8522396683692932
+   }
+  },
+  {
+   "id": "q_score_missing",
+   "option_ids": [
+    "0",
+    "1"
+   ],
+   "logits": [
+    0.048420846462249756,
+    -0.30089396238327026
+   ],
+   "logits_f32_head": [
+    0.048420846462249756,
+    -0.30089396238327026
+   ],
+   "probabilities": {
+    "0": 0.5864514112472534,
+    "1": 0.4135485887527466
+   }
+  },
+  {
+   "id": "q_noul_custom",
+   "option_ids": [
+    "true",
+    "false"
+   ],
+   "logits": [
+    1.1231880187988281,
+    -3.0094451904296875
+   ],
+   "logits_f32_head": [
+    1.1231880187988281,
+    -3.0094451904296875
+   ],
+   "probabilities": {
+    "true": 0.9842126965522766,
+    "false": 0.01578734628856182
+   }
+  },
+  {
+   "id": "q_noul_partial",
+   "option_ids": [
+    "true",
+    "false"
+   ],
+   "logits": [
+    1.3307456970214844,
+    -3.2442774772644043
+   ],
+   "logits_f32_head": [
+    1.3307456970214844,
+    -3.2442774772644043
+   ],
+   "probabilities": {
+    "true": 0.9897990226745605,
+    "false": 0.010200927965342999
+   }
+  }
+ ],
+ "response": {
+  "model": "Cloudflare/clef-2",
+  "answers": {
+   "q_noul_plain": {
+    "type": "noul",
+    "noul": 0.9876
+   },
+   "q_noul_missing": {
+    "type": "noul",
+    "noul": 0.0425
+   },
+   "q_noul_empty": {
+    "type": "noul",
+    "noul": 0.0069
+   },
+   "q_choice": {
+    "type": "choice",
+    "choice": "sales",
+    "confidence": 0.5952,
+    "probabilities": {
+     "sales": 0.5952,
+     "support": 0.0249,
+     "other": 0.3799
+    }
+   },
+   "q_choice_missing": {
+    "type": "choice",
+    "choice": "no",
+    "confidence": 0.7094,
+    "probabilities": {
+     "yes": 0.2906,
+     "no": 0.7094
+    }
+   },
+   "q_choice_empty": {
+    "type": "choice",
+    "choice": "c",
+    "confidence": 0.482,
+    "probabilities": {
+     "b": 0.3073,
+     "a": 0.2107,
+     "c": 0.482
+    }
+   },
+   "q_score": {
+    "type": "score",
+    "score": 2.8422,
+    "confidence": 0.8522,
+    "legend": {
+     "0": "Rude",
+     "1": "Curt",
+     "2": "Neutral",
+     "3": "Polite"
+    },
+    "probabilities": {
+     "0": 0.0017,
+     "1": 0.0066,
+     "2": 0.1394,
+     "3": 0.8522
+    }
+   },
+   "q_score_missing": {
+    "type": "score",
+    "score": 0.4135,
+    "confidence": 0.5865,
+    "legend": {
+     "0": "Low",
+     "1": "High"
+    },
+    "probabilities": {
+     "0": 0.5865,
+     "1": 0.4135
+    }
+   },
+   "q_noul_custom": {
+    "type": "noul",
+    "noul": 0.9842
+   },
+   "q_noul_partial": {
+    "type": "noul",
+    "noul": 0.9898
+   }
+  },
+  "usage": {
+   "input_tokens": 868,
+   "output_tokens": 0
+  }
+ }
+}

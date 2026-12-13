@@ -1,0 +1,193 @@
+{
+ "reference": "clef2-ref-f32",
+ "field": "logits",
+ "requests": [
+  "choice-unicode-12",
+  "long-text",
+  "mixed-ten",
+  "nested-json",
+  "noul-custom",
+  "readme-checkout",
+  "readme-invoice",
+  "score-5"
+ ],
+ "questions": 23,
+ "questions_with_margin": 23,
+ "argmax_agree": 23,
+ "max_abs_prob_diff": 0.256928414106369,
+ "mean_abs_prob_diff": 0.019955116925605882,
+ "pass": false,
+ "thresholds": {
+  "margin": 0.1,
+  "max_abs_prob_diff": 0.05,
+  "mean_abs_prob_diff": 0.015
+ },
+ "G4": {
+  "positions": 4040,
+  "cosine_mean": 0.9525451735515932,
+  "cosine_min": 0.31178215962618633
+ },
+ "table": [
+  {
+   "request": "choice-unicode-12",
+   "question": "langue",
+   "reference_margin": 0.9867329597473145,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.0034529566764831543
+  },
+  {
+   "request": "long-text",
+   "question": "severity",
+   "reference_margin": 0.323055624961853,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.026926547288894653
+  },
+  {
+   "request": "long-text",
+   "question": "data_loss",
+   "reference_margin": 0.9844914674758911,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.00040847063064575195
+  },
+  {
+   "request": "long-text",
+   "question": "owner",
+   "reference_margin": 0.271579772233963,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.012067168951034546
+  },
+  {
+   "request": "mixed-ten",
+   "question": "q_noul_plain",
+   "reference_margin": 0.9751855731010437,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.0007200241088867188
+  },
+  {
+   "request": "mixed-ten",
+   "question": "q_noul_missing",
+   "reference_margin": 0.9149571657180786,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.012986063957214355
+  },
+  {
+   "request": "mixed-ten",
+   "question": "q_noul_empty",
+   "reference_margin": 0.9861850738525391,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.0010875463485717773
+  },
+  {
+   "request": "mixed-ten",
+   "question": "q_choice",
+   "reference_margin": 0.2152109146118164,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.09278535842895508
+  },
+  {
+   "request": "mixed-ten",
+   "question": "q_choice_missing",
+   "reference_margin": 0.4187563955783844,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.010123789310455322
+  },
+  {
+   "request": "mixed-ten",
+   "question": "q_choice_empty",
+   "reference_margin": 0.1746862828731537,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.09818002581596375
+  },
+  {
+   "request": "mixed-ten",
+   "question": "q_score",
+   "reference_margin": 0.71282559633255,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.019667446613311768
+  },
+  {
+   "request": "mixed-ten",
+   "question": "q_score_missing",
+   "reference_margin": 0.17290282249450684,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.256928414106369
+  },
+  {
+   "request": "mixed-ten",
+   "question": "q_noul_custom",
+   "reference_margin": 0.9684253334999084,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.0016552209854125977
+  },
+  {
+   "request": "mixed-ten",
+   "question": "q_noul_partial",
+   "reference_margin": 0.9795981049537659,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.00012722425162792206
+  },
+  {
+   "request": "nested-json",
+   "question": "healthy",
+   "reference_margin": 0.754464328289032,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.10401584953069687
+  },
+  {
+   "request": "nested-json",
+   "question": "tier",
+   "reference_margin": 0.6032594442367554,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.024913370609283447
+  },
+  {
+   "request": "noul-custom",
+   "question": "refundable",
+   "reference_margin": 0.9651809930801392,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.0004945993423461914
+  },
+  {
+   "request": "readme-checkout",
+   "question": "department",
+   "reference_margin": 0.9703081846237183,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.0034183673560619354
+  },
+  {
+   "request": "readme-checkout",
+   "question": "urgency",
+   "reference_margin": 0.9090306162834167,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.006412938237190247
+  },
+  {
+   "request": "readme-checkout",
+   "question": "outage",
+   "reference_margin": 0.968054473400116,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 6.637908518314362e-05
+  },
+  {
+   "request": "readme-invoice",
+   "question": "status",
+   "reference_margin": 0.9966609477996826,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.00010067224502563477
+  },
+  {
+   "request": "readme-invoice",
+   "question": "large",
+   "reference_margin": 0.996661365032196,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.00016814470291137695
+  },
+  {
+   "request": "score-5",
+   "question": "satisfaction",
+   "reference_margin": 0.7178777456283569,
+   "argmax_agrees": true,
+   "max_abs_prob_diff": 0.011678218841552734
+  }
+ ]
+}
