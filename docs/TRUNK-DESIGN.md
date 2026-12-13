@@ -106,6 +106,14 @@ accepts.
 - one of the 3 n-gram constants;
 - under a skipped prefix (`model.visual.`, `mtp.`).
 
+The shapes and dtypes in the table were checked against the headers of
+all 33 release shards (2026-12-13): 1102 of 1102 bound, constant and part
+tensors match, and none disagrees. Every float tensor is BF16, `A_log` and
+`dt_bias` included. The three PLE constants are I64. Each n-gram part is
+[1250028, 128], so the table holds 160,003,584 rows (41 GB) [read, with a
+Python header reader; clef2.tensor_map repeats the check in C++ when
+CLEF2_MODEL_DIR holds the shards].
+
 `L` below is `model.language_model.layers.{i}.`. H = 2048, HC = 4 × 2048 =
 8192, R = 256, E = 256, I = 512, SI = 512.
 
@@ -119,7 +127,7 @@ binding and upload do to it:
 |---|---|---|
 | `model.language_model.embed_tokens.weight` [248320, H] | `token_embd` | mapped BF16 → BF16 (`CopyAsQ8_0` keeps BF16) |
 | `lm_head.weight` [248320, H] | `output` | format_state only (capture); rows read by `HeadRows` |
-| `model.language_model.hyper_connection_mixer.hc_norm.weight` [HC] (or [H], tiled) | `hc_head.norm` | host F32, (1 + w) folded |
+| `model.language_model.hyper_connection_mixer.hc_norm.weight` [HC] (the binder would tile an [H] gamma; the release stores [HC]) | `hc_head.norm` | host F32, (1 + w) folded |
 | `…hyper_connection_mixer.input_mix_weight_down.weight` [R, HC] | `hc_head.down` | mapped BF16 → Q8_0 (device_model.cpp:776) |
 | `…hyper_connection_mixer.input_mix_weight_up.weight` [HC, R] | `hc_head.up` | mapped BF16 → Q8_0 |
 | `L{attn,mlp}_hyper_connection.hc_norm.weight` [HC] | `hc_attn/hc_ffn.norm` | host F32, (1 + w) |
@@ -223,8 +231,7 @@ The page cache comes on top of that, and all of it can be reclaimed:
 
 The release is 113.6 GB. Its BF16 routed experts (64.4 GB) are read once.
 
-The n-gram table is the 128 parts in files 1-11, about 40 GB [assumed from
-total_size]. It is never resident: `NgramTable` reads it row by row with
+The n-gram table is the 128 parts in files 1-11, 41 GB [read]. It is never resident: `NgramTable` reads it row by row with
 pread, through the page cache (`ReopenCachedRandomReadFile`, `POSIX_FADV_RANDOM`).
 
 ## N-gram table
