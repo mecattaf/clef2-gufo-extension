@@ -185,7 +185,7 @@ int main() {
   for (const auto& [name, entry] : requests) {
     const Value* body = entry->find("request") != nullptr ? entry->find("request") : entry;
     clef2::Request request;
-    if (!clef2::ParseRequest(*body, &request, &error)) {
+    if (!clef2::ParseRequestValue(*body, &request, &error)) {
       Fail(name, "parse: " + error);
       continue;
     }

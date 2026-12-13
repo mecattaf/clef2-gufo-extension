@@ -21,10 +21,10 @@ bool ParseRequest(std::string_view body, Request* out, std::string* error) {
     *error = std::string("invalid JSON request: ") + e.what();
     return false;
   }
-  return ParseRequest(root, out, error);
+  return ParseRequestValue(root, out, error);
 }
 
-bool ParseRequest(const Value& root, Request* out, std::string* error) {
+bool ParseRequestValue(const Value& root, Request* out, std::string* error) {
   if (!root.is_object()) {
     *error = "request must be a JSON object";
     return false;

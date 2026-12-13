@@ -287,11 +287,7 @@ std::unique_ptr<gufo::tokenization::QwenTokenizer> BuildTokenizer(
     if (left == ranks.end() || right == ranks.end()) continue;
     if (!first) json.push_back(',');
     first = false;
-    json.push_back('"');
-    json += surface_by_rank[left->second];
-    json.push_back(' ');
-    json += surface_by_rank[right->second];
-    json.push_back('"');
+    AppendJsonString(&json, surface_by_rank[left->second] + " " + surface_by_rank[right->second]);
   }
   json += "]}}";
 

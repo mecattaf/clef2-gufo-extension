@@ -32,7 +32,7 @@ struct Request {
 // message of the ValueError systemone() would raise (or, for media, the
 // unsupported-input message).
 bool ParseRequest(std::string_view body, Request* out, std::string* error);
-bool ParseRequest(const Value& root, Request* out, std::string* error);
+bool ParseRequestValue(const Value& root, Request* out, std::string* error);
 
 // Python truthiness of a parsed JSON value.
 bool Truthy(const Value& value);
