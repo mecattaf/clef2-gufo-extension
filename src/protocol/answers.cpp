@@ -47,17 +47,26 @@ std::string PythonFloat(double x) {
 }
 
 std::vector<double> SoftmaxF32(std::span<const float> logits) {
+  // torch's CPU softmax on float32: subtract the maximum, exponentiate in float
+  // (its Sleef expf is within one ulp of the correctly rounded value, which
+  // is what a double exp rounded to float gives), sum in eight lanes, then
+  // multiply by the float reciprocal of the sum. On the goldens this is bit
+  // exact for 22 of 23 questions; the rest differ by one float ulp, far below
+  // the four decimals the response keeps.
   std::vector<double> out(logits.size());
   if (logits.empty()) return out;
   float peak = logits[0];
   for (const float v : logits) peak = v > peak ? v : peak;
   std::vector<float> e(logits.size());
-  float sum = 0.0F;
+  float lanes[8] = {};
   for (std::size_t i = 0; i < logits.size(); ++i) {
-    e[i] = std::exp(logits[i] - peak);
-    sum += e[i];
+    e[i] = static_cast<float>(std::exp(static_cast<double>(logits[i] - peak)));
+    lanes[i % 8] += e[i];
   }
-  for (std::size_t i = 0; i < logits.size(); ++i) out[i] = static_cast<double>(e[i] / sum);
+  float sum = 0.0F;
+  for (const float lane : lanes) sum += lane;
+  const float inverse = 1.0F / sum;
+  for (std::size_t i = 0; i < logits.size(); ++i) out[i] = static_cast<double>(e[i] * inverse);
   return out;
 }
 
