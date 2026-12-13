@@ -92,8 +92,16 @@ TextConfig TextConfig::FromJson(const gufo::json::Value& root) {
   if (!ple.is_array()) {
     Fail("ple_layer_ids must be a list");
   }
+  // ple_layer_ids counts layers from 1: the release stores the module of
+  // ple_layer_ids [2] under layers.1.ple (model.safetensors.index.json), and
+  // the engine's Config::ple_layer is the 0-based layer holding the module
+  // (the exl3 Flash-Next binder finds it by its tensors the same way).
   for (const auto& id : ple.items()) {
-    c.ple_layers.push_back(static_cast<std::uint32_t>(id.as_size()));
+    const std::size_t one_based = id.as_size();
+    if (one_based == 0 || one_based > c.num_layers) {
+      Fail("ple_layer_ids entry out of range");
+    }
+    c.ple_layers.push_back(static_cast<std::uint32_t>(one_based - 1));
   }
   c.ngram_size = U32(t, "ngram_size");
   c.heads_per_ngram = U32(t, "heads_per_ngram");

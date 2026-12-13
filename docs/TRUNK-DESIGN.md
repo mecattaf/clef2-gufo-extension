@@ -141,14 +141,14 @@ binding and upload do to it:
 | `Lself_attn.{q,k}_norm.weight` [256] | `attn_q_norm`, `attn_k_norm` | host F32, (1 + w) |
 | `Lself_attn.indexer.index_qk_proj.weight` [640, H] | `indexer_q` (rows 0-511), `indexer_k` (rows 512-639) | host Q8_0 |
 | `Lself_attn.indexer.{q,k}_layernorm.weight` [128] | `indexer_q_norm`, `indexer_k_norm` | host F32, (1 + w) |
-| `L2.ple.key_proj.weight` [HC, 2048] | `ple_key` | host Q8_0 |
-| `L2.ple.value_proj.weight` [H, 2048] | `ple_value` | host Q8_0 |
-| `L2.ple.norm_{key,query,conv}.weight` | `ple_norm_*` | host F32, (1 + w) |
-| `L2.ple.conv1d.weight` [C, 1, 4] | `ple_conv1d` | host F32 [C][4] |
-| `L2.ple.ple_embedding.layer_multipliers` [3] | `Config::ple_multipliers` | integers, read at bind |
-| `L2.ple.ple_embedding.ngram_heads_offsets` [16] | `Config::ple_head_offsets` | integers |
-| `L2.ple.ple_embedding.ngram_heads_vocab_sizes` [16] | `Config::ple_head_vocab`, `ple_rows` | integers |
-| `L2.ple.ple_embedding.ngram_embedding.shard_{0..127}.weight` [rows, 128] | n-gram table | `NgramTable::OpenEncoded` over the parts, in order |
+| `L1.ple.key_proj.weight` [HC, 2048] | `ple_key` | host Q8_0 |
+| `L1.ple.value_proj.weight` [H, 2048] | `ple_value` | host Q8_0 |
+| `L1.ple.norm_{key,query,conv}.weight` | `ple_norm_*` | host F32, (1 + w) |
+| `L1.ple.conv1d.weight` [C, 1, 4] | `ple_conv1d` | host F32 [C][4] |
+| `L1.ple.ple_embedding.layer_multipliers` [3] | `Config::ple_multipliers` | integers, read at bind |
+| `L1.ple.ple_embedding.ngram_heads_offsets` [16] | `Config::ple_head_offsets` | integers |
+| `L1.ple.ple_embedding.ngram_heads_vocab_sizes` [16] | `Config::ple_head_vocab`, `ple_rows` | integers |
+| `L1.ple.ple_embedding.ngram_embedding.shard_{0..127}.weight` [rows, 128] | n-gram table | `NgramTable::OpenEncoded` over the parts, in order |
 | `Lmlp.gate.weight` [E, H] | `router` | host F32 → F16 (with the shared gate) |
 | `Lmlp.shared_expert_gate.weight` [1, H] | `shexp_gate_inp` | host F32 |
 | `Lmlp.experts.gate_up_proj` [E, 2I, H] | `ffn_gate_exps` (rows 0..I-1), `ffn_up_exps` (rows I..2I-1) | host Q8_0 per expert, threaded |
@@ -166,6 +166,18 @@ same engine:
 - the DeltaNet conv1d channel reorder;
 - the indexer split;
 - the PLE Q8_0 conversion.
+
+PLE layer: `config.json` lists `ple_layer_ids: [2]`, but the release
+stores that module under `layers.1.ple.*`. So the ids count from 1, and
+`Config::ple_layer` is 1, the 0-based layer that holds the module.
+The exl3 Flash-Next binder makes the same choice: it finds the layer by its
+`ple.key_proj.weight` tensor. Classifying the index found this. Before the fix, 137 names were unknown
+and 137 missing; after it, none [checked by a Python run of the same
+classification; clef2.tensor_map checks it in C++].
+
+RoPE: `rope_parameters.mrope_interleaved` is true. For text tokens, the
+three M-RoPE position axes are equal, so the section layout does not change
+the rotation [read]. The trunk feeds text only.
 
 The engine `Config` comes from `config.json` `text_config` plus the three
 PLE integer tensors (`EngineConfig`). It is then checked by

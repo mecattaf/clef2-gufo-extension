@@ -48,7 +48,7 @@ struct TextConfig {
   std::uint32_t experts_used{0};
   std::uint32_t expert_ff{0};
   std::uint32_t shared_ff{0};
-  std::vector<std::uint32_t> ple_layers;
+  std::vector<std::uint32_t> ple_layers;  ///< 0-based (config.json ple_layer_ids - 1)
   std::uint32_t ngram_size{0};
   std::uint32_t heads_per_ngram{0};
   std::uint32_t ple_conv_kernel{0};
