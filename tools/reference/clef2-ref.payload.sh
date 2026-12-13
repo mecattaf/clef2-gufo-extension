@@ -6,7 +6,7 @@
 # the GPU or the NPU. $1 = kit output dir. Launch line: tools/reference/README.md ("Stage B").
 # Environment (defaults derived from the kit location: <W>/gpu-kit/payloads/<this file>):
 #   CLEF2_SRC       repository checkout holding tools/reference and tests/fixtures (default <W>/clef2-reference)
-#   CLEF2_MODEL_DIR release snapshot (default /opt/models/weights/gufoext-clef-2)
+#   CLEF2_MODEL_DIR release snapshot directory (required)
 #   CLEF2_REF_OUT   result directory (default <W>/data/clef2-ref); written as <out>.partial, renamed when complete
 #   CLEF2_PY        python with CPU torch (default <W>/venv/python/bin/python3)
 #   CLEF2_SITE      transformers >= 5.26 overlay (default <W>/venv/clef2/site)
@@ -16,7 +16,7 @@ OUT=${1:?kit output dir}
 KIT=$(cd "$(dirname "$0")/.." && pwd)
 W=$(dirname "$KIT")
 SRC=${CLEF2_SRC:-$W/clef2-reference}
-MODEL=${CLEF2_MODEL_DIR:-/opt/models/weights/gufoext-clef-2}
+MODEL=${CLEF2_MODEL_DIR:?set CLEF2_MODEL_DIR to the release snapshot}
 DATA=${CLEF2_REF_OUT:-$W/data/clef2-ref}
 PY=${CLEF2_PY:-$W/venv/python/bin/python3}
 SITE=${CLEF2_SITE:-$W/venv/clef2/site}
