@@ -129,17 +129,19 @@ bool EncodeRecord(const gufo::tokenization::QwenTokenizer& tokenizer, const Requ
            "\nTYPE: " + question.type_name + "\nINSTRUCTION: ");
     const auto question_start = static_cast<std::uint32_t>(schema_ids.size());
     const Value* instructions = Member(question.json, "instructions");
-    if (instructions == nullptr || instructions->is_null() ||
-        (instructions->is_string() && instructions->str().empty())) {
-      extend(question.id);
-    } else {
-      extend(Render(*instructions));
-    }
+    const std::string instruction_text =
+        instructions == nullptr || instructions->is_null() ||
+                (instructions->is_string() && instructions->str().empty())
+            ? question.id
+            : Render(*instructions);
+    extend(instruction_text);
+    record.instruction_texts.push_back(instruction_text);
     const auto question_end = static_cast<std::uint32_t>(schema_ids.size());
     extend("\nALLOWED OPTIONS:\n");
 
     QuestionSpans entry{static_cast<int>(question.type), {question_start, question_end}, {}};
     std::vector<std::string> option_ids;
+    std::vector<std::string> option_texts;
     std::size_t option_index = 0;
     for (const OptionText& option : QuestionOptions(question)) {
       extend("OPTION " + std::to_string(option_index + 1) + ": ");
@@ -151,7 +153,7 @@ bool EncodeRecord(const gufo::tokenization::QwenTokenizer& tokenizer, const Requ
       extend(text);
       entry.options.emplace_back(start, static_cast<std::uint32_t>(schema_ids.size()));
       option_ids.push_back(option.id);
-      record.option_texts.push_back(text);
+      option_texts.push_back(text);
       extend("\n");
       ++option_index;
     }
@@ -159,6 +161,7 @@ bool EncodeRecord(const gufo::tokenization::QwenTokenizer& tokenizer, const Requ
     spans.push_back(std::move(entry));
     record.question_ids.push_back(question.id);
     record.option_ids.push_back(std::move(option_ids));
+    record.option_texts.push_back(std::move(option_texts));
     ++index;
   }
 

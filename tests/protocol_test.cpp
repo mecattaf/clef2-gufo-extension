@@ -39,31 +39,12 @@ bool ReadAll(const std::string& path, std::string* out) {
 
 using clef2::Value;
 
-// A fixture file is either {name: entry} or [{"name"|"id": name, ...}].
-std::vector<std::pair<std::string, const Value*>> Entries(const Value& root) {
-  std::vector<std::pair<std::string, const Value*>> out;
-  if (root.is_object()) {
-    for (const auto& [key, value] : root.members()) out.emplace_back(key, &value);
-  } else if (root.is_array()) {
-    for (const auto& item : root.items()) {
-      std::string name = item.member_str("name", item.member_str("id"));
-      out.emplace_back(name, &item);
-    }
-  }
-  return out;
-}
-
-const Value* Find(const std::vector<std::pair<std::string, const Value*>>& entries,
-                  const std::string& name) {
-  for (const auto& [key, value] : entries) {
-    if (key == name) return value;
-  }
-  return nullptr;
-}
-
-const Value* First(const Value& v, std::initializer_list<const char*> keys) {
-  for (const char* key : keys) {
-    if (const Value* found = v.find(key)) return found;
+// tokens.json and answers.json hold {"records": [{"id": ..., ...}]}.
+const Value* Record(const Value& root, const std::string& id) {
+  const Value* records = root.find("records");
+  if (records == nullptr || !records->is_array()) return nullptr;
+  for (const auto& item : records->items()) {
+    if (item.member_str("id") == id) return &item;
   }
   return nullptr;
 }
@@ -176,56 +157,45 @@ int main() {
   const Value requests_root = gufo::json::parse(requests_text);
   const Value tokens_root = gufo::json::parse(tokens_text);
   const Value answers_root = gufo::json::parse(answers_text);
-  const auto requests = Entries(requests_root);
-  const auto tokens = Entries(tokens_root);
-  const auto answers = Entries(answers_root);
-  Check(!requests.empty(), "fixtures", "no requests");
+  Check(requests_root.is_array() && !requests_root.empty(), "fixtures", "no requests");
 
   int fixtures_run = 0;
-  for (const auto& [name, entry] : requests) {
-    const Value* body = entry->find("request") != nullptr ? entry->find("request") : entry;
+  for (const Value& entry : requests_root.items()) {
+    const std::string name = entry.member_str("id");
     clef2::Request request;
-    if (!clef2::ParseRequestValue(*body, &request, &error)) {
+    if (!clef2::ParseRequestValue(entry, &request, &error)) {
       Fail(name, "parse: " + error);
       continue;
     }
-    clef2::EncodeOptions options;
-    if (const Value* m = First(*entry, {"max_length"})) options.max_length = static_cast<std::int64_t>(m->as_double());
-    if (const Value* m = First(*entry, {"max_state_tokens"}); m != nullptr && m->is_number()) {
-      options.max_state_tokens = static_cast<std::int64_t>(m->as_double());
-    }
     clef2::EncodedRecord encoded;
-    if (!clef2::EncodeRecord(*tokenizer, request, options, &encoded, &error)) {
+    if (!clef2::EncodeRecord(*tokenizer, request, clef2::EncodeOptions{}, &encoded, &error)) {
       Fail(name, "encode: " + error);
       continue;
     }
     ++fixtures_run;
 
-    const Value* golden = Find(tokens, name);
+    const Value* golden = Record(tokens_root, name);
     if (golden == nullptr) {
-      Fail(name, "no tokens.json entry");
+      Fail(name, "no tokens.json record");
       continue;
     }
-    const Value* ids = First(*golden, {"input_ids", "ids"});
+    const Value* ids = golden->find("input_ids");
     if (ids == nullptr || !ids->is_array()) {
-      Fail(name, "tokens.json entry has no input_ids");
+      Fail(name, "tokens.json record has no input_ids");
     } else {
-      bool same = ids->size() == encoded.ids.size();
       std::size_t at = 0;
-      for (; same && at < encoded.ids.size(); ++at) same = static_cast<std::int32_t>(ids->items()[at].as_double()) == encoded.ids[at];
+      bool same = ids->size() == encoded.ids.size();
+      for (; same && at < encoded.ids.size(); ++at) {
+        same = static_cast<std::int32_t>(ids->items()[at].as_double()) == encoded.ids[at];
+      }
       Check(same, name,
             "input_ids differ (got " + std::to_string(encoded.ids.size()) + " tokens, golden " +
-                std::to_string(ids->size()) + ", first difference at " + std::to_string(at - (same ? 0 : 1)) + ")");
+                std::to_string(ids->size()) + ", first difference near " + std::to_string(at) + ")");
     }
-    if (const Value* strings = First(*golden, {"option_texts", "option_renders"}); strings != nullptr && strings->is_array()) {
-      bool same = strings->size() == encoded.option_texts.size();
-      for (std::size_t i = 0; same && i < strings->size(); ++i) same = strings->items()[i].str() == encoded.option_texts[i];
-      Check(same, name, "option render strings differ");
-    }
-    if (const Value* state = First(*golden, {"state_render", "render_state"}); state != nullptr && state->is_string()) {
-      Check(clef2::Render(request.state) == state->str(), name, "state render differs");
-    }
-    const Value* golden_questions = First(*golden, {"questions"});
+    Check(static_cast<std::size_t>(golden->member_size("token_count")) == encoded.ids.size(), name, "token_count");
+    Check(clef2::Render(request.state) == golden->member_str("state_render"), name, "state render differs");
+
+    const Value* golden_questions = golden->find("questions");
     if (golden_questions == nullptr || !golden_questions->is_array() ||
         golden_questions->size() != encoded.spans.size()) {
       Fail(name, "question list differs in length");
@@ -234,17 +204,19 @@ int main() {
         const Value& gq = golden_questions->items()[q];
         const auto& span = encoded.spans[q];
         const std::string where = name + "/" + encoded.question_ids[q];
-        Check(gq.member_str("question_id", gq.member_str("id")) == encoded.question_ids[q], where, "question id");
-        Check(static_cast<int>(gq.member_double("question_type", gq.member_double("type", -1))) == span.type, where,
-              "question type");
-        const Value* qs = First(gq, {"question_span"});
+        Check(gq.member_str("id") == encoded.question_ids[q], where, "question id");
+        Check(static_cast<int>(gq.member_double("type_id", -1)) == span.type, where, "question type");
+        Check(gq.member_str("instructions_render") == encoded.instruction_texts[q], where, "instruction render");
+        const Value* qs = gq.find("question_span");
         Check(qs != nullptr && Span(*qs) == "[" + std::to_string(span.question.first) + "," +
                                                 std::to_string(span.question.second) + "]",
               where, "question span");
-        const Value* os = First(gq, {"option_spans"});
-        const Value* oi = First(gq, {"option_ids"});
+        const Value* os = gq.find("option_spans");
+        const Value* oi = gq.find("option_ids");
+        const Value* options = gq.find("options");
         bool spans_ok = os != nullptr && os->size() == span.options.size();
         bool opts_ok = oi != nullptr && oi->size() == encoded.option_ids[q].size();
+        bool text_ok = options != nullptr && options->size() == encoded.option_texts[q].size();
         for (std::size_t i = 0; spans_ok && i < span.options.size(); ++i) {
           spans_ok = Span(os->items()[i]) == "[" + std::to_string(span.options[i].first) + "," +
                                                  std::to_string(span.options[i].second) + "]";
@@ -252,34 +224,41 @@ int main() {
         for (std::size_t i = 0; opts_ok && i < encoded.option_ids[q].size(); ++i) {
           opts_ok = oi->items()[i].str() == encoded.option_ids[q][i];
         }
+        for (std::size_t i = 0; text_ok && i < encoded.option_texts[q].size(); ++i) {
+          text_ok = options->items()[i].member_str("semantics") == encoded.option_texts[q][i] &&
+                    options->items()[i].member_str("id") == encoded.option_ids[q][i];
+        }
         Check(spans_ok, where, "option spans");
         Check(opts_ok, where, "option ids");
+        Check(text_ok, where, "option semantics render");
       }
     }
 
-    // Response: from the golden logits (or probabilities) to the official body.
-    const Value* answer_entry = Find(answers, name);
-    if (answer_entry == nullptr) {
-      Fail(name, "no answers.json entry");
+    // Response: from the golden logits to the official body.
+    const Value* answer = Record(answers_root, name);
+    const Value* expected = answer != nullptr ? answer->find("response") : nullptr;
+    const Value* answer_questions = answer != nullptr ? answer->find("questions") : nullptr;
+    if (expected == nullptr || answer_questions == nullptr || !answer_questions->is_array()) {
+      Fail(name, "no answers.json record");
       continue;
     }
-    const Value* logits_json = First(*answer_entry, {"logits"});
-    const Value* probs_json = First(*answer_entry, {"probabilities"});
-    const Value* expected = First(*answer_entry, {"response", "answers_response", "body"});
-    if (expected == nullptr && answer_entry->find("answers") != nullptr) expected = answer_entry;
-    if ((logits_json == nullptr && probs_json == nullptr) || expected == nullptr) {
-      Fail(name, "answers.json entry has no logits and response");
-      continue;
-    }
-    const Value* source = logits_json != nullptr ? logits_json : probs_json;
     std::vector<std::vector<float>> logits;
-    for (const auto& row : source->items()) {
+    for (const auto& question : answer_questions->items()) {
       std::vector<float> values;
-      for (const auto& x : row.items()) {
-        const double v = x.as_double();
-        values.push_back(static_cast<float>(logits_json != nullptr ? v : std::log(v)));
+      if (const Value* row = question.find("logits")) {
+        for (const auto& x : row->items()) values.push_back(static_cast<float>(x.as_double()));
       }
       logits.push_back(std::move(values));
+    }
+    // The float32 softmax must reproduce torch's probabilities bit for bit.
+    for (std::size_t q = 0; q < logits.size() && q < answer_questions->size(); ++q) {
+      const Value* probs = answer_questions->items()[q].find("probabilities");
+      const auto mine = clef2::SoftmaxF32(logits[q]);
+      bool same = probs != nullptr && probs->size() == mine.size();
+      for (std::size_t i = 0; same && i < mine.size(); ++i) {
+        same = probs->members()[i].first == encoded.option_ids[q][i] && probs->members()[i].second.as_double() == mine[i];
+      }
+      Check(same, name + "/" + encoded.question_ids[q], "softmax differs from torch");
     }
     std::string response;
     if (!clef2::BuildResponse(request, encoded, logits, &response, &error)) {
@@ -288,9 +267,11 @@ int main() {
     }
     std::string why;
     ++g_checks;
-    if (!Same(gufo::json::parse(response), *expected, "", &why)) Fail(name, "response differs: " + why + "\n  got " + response);
+    if (!Same(gufo::json::parse(response), *expected, "", &why)) {
+      Fail(name, "response differs: " + why + "\n  got " + response);
+    }
   }
-  Check(fixtures_run == static_cast<int>(requests.size()), "fixtures", "not every fixture was encoded");
+  Check(fixtures_run == static_cast<int>(requests_root.size()), "fixtures", "not every fixture was encoded");
   std::cout << "clef2.protocol: " << fixtures_run << " fixtures, " << g_checks << " checks, " << g_failures
             << " failures\n";
   return g_failures == 0 ? 0 : 1;

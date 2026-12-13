@@ -37,7 +37,8 @@ struct EncodedRecord {
   std::vector<QuestionSpans> spans;                     // half-open token ranges
   std::vector<std::string> question_ids;                // request order
   std::vector<std::vector<std::string>> option_ids;     // per question, prompt order
-  std::vector<std::string> option_texts;                // render(semantics) per option, flat
+  std::vector<std::string> instruction_texts;           // rendered instruction per question
+  std::vector<std::vector<std::string>> option_texts;   // render(semantics) per option, per question
 };
 
 bool EncodeRecord(const gufo::tokenization::QwenTokenizer& tokenizer, const Request& request,
