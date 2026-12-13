@@ -67,7 +67,7 @@ endif()
 
 gufo_extension_target(
   NAME gufo_clef2_hip
-  SOURCES src/provider.cpp ${CLEF2_HEAD_HIP_SOURCES} ${CLEF2_TRUNK_HIP_SOURCES}
+  SOURCES src/provider.cpp src/runner.cpp ${CLEF2_HEAD_HIP_SOURCES} ${CLEF2_TRUNK_HIP_SOURCES}
   LINK_LIBRARIES gufo_clef2 gufo::qwen_family gufo::qwen4_35b_a3b gufo::qwen4_35b_a3b_hip
     gufo_ext_runtime gufo_ext_core gufo_ext_hip roc::hipblas hip::host Threads::Threads
 )

@@ -61,6 +61,32 @@
       ]
     }
   ],
+  "options": [
+    {
+      "name": "--clef2-context",
+      "type": "integer",
+      "commands": [
+        "decide",
+        "serve decision"
+      ],
+      "providers": [
+        "clef2"
+      ],
+      "help": "Longest complete prompt in tokens (default 16384, the official limit); longer requests are rejected"
+    },
+    {
+      "name": "--clef2-max-state-tokens",
+      "type": "integer",
+      "commands": [
+        "decide",
+        "serve decision"
+      ],
+      "providers": [
+        "clef2"
+      ],
+      "help": "Truncate the rendered state to this many tokens before the schema (default: no limit beyond the context)"
+    }
+  ],
   "targets": {
     "gufo_clef2": {
       "requires": []
@@ -120,6 +146,22 @@
         "testing"
       ],
       "role": "test"
+    },
+    "clef2_parity": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "clef2_gpu_smoke_test": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
     }
   },
   "tests": [
@@ -150,6 +192,14 @@
     {
       "target": "clef2_trunk_load_test",
       "ctest": "clef2\\.trunk_load"
+    },
+    {
+      "target": "clef2_gpu_smoke_test",
+      "ctest": "clef2\\.gpu\\.smoke"
+    },
+    {
+      "target": "clef2_parity",
+      "ctest": "clef2\\.gpu\\.parity"
     }
   ],
   "licenses": [
