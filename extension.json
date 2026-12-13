@@ -5,17 +5,27 @@
   "api_version": ">= 0.3.76",
   "entry": "clef2_register",
   "registration_target": "gufo_clef2",
-  "depends": ["qwen4_35b_a3b"],
-  "platforms": ["linux"],
+  "depends": [
+    "qwen4_35b_a3b"
+  ],
+  "platforms": [
+    "linux"
+  ],
   "providers": [
     {
       "id": "clef2",
       "capability": "decision",
-      "keys": ["manifest:clef-2"],
-      "model_ids": ["clef-2"],
+      "keys": [
+        "manifest:clef-2"
+      ],
+      "model_ids": [
+        "clef-2"
+      ],
       "target": "gufo_clef2_hip",
       "entry": "clef2_provider_register",
-      "serving": {"hip": true}
+      "serving": {
+        "hip": true
+      }
     }
   ],
   "models": [
@@ -30,20 +40,72 @@
           "option": "--model",
           "install": "required",
           "entry": ".",
-          "source": {"hf": "Cloudflare/clef-2", "revision": "0fe0dd34811ce7402715d7f37ea48ae3147394df"},
-          "include": ["model-*.safetensors", "model.safetensors.index.json", "config.json", "joint_head.safetensors", "joint_head_config.json", "tiktoken.model", "tokenizer_config.json", "LICENSE"],
-          "exclude": ["*.py"]
+          "source": {
+            "hf": "Cloudflare/clef-2",
+            "revision": "0fe0dd34811ce7402715d7f37ea48ae3147394df"
+          },
+          "include": [
+            "model-*.safetensors",
+            "model.safetensors.index.json",
+            "config.json",
+            "joint_head.safetensors",
+            "joint_head_config.json",
+            "tiktoken.model",
+            "tokenizer_config.json",
+            "LICENSE"
+          ],
+          "exclude": [
+            "*.py"
+          ]
         }
       ]
     }
   ],
   "targets": {
-    "gufo_clef2": {"requires": []},
-    "gufo_clef2_hip": {"requires": ["hip"]},
-    "clef2_protocol_test": {"requires": ["linux", "testing"], "role": "test"}
+    "gufo_clef2": {
+      "requires": []
+    },
+    "gufo_clef2_hip": {
+      "requires": [
+        "hip"
+      ]
+    },
+    "clef2_protocol_test": {
+      "requires": [
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "clef2_head_test": {
+      "requires": [
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    },
+    "clef2_head_gpu_test": {
+      "requires": [
+        "hip",
+        "linux",
+        "testing"
+      ],
+      "role": "test"
+    }
   },
   "tests": [
-    {"target": "clef2_protocol_test", "ctest": "clef2\\.protocol"}
+    {
+      "target": "clef2_protocol_test",
+      "ctest": "clef2\\.protocol"
+    },
+    {
+      "target": "clef2_head_test",
+      "ctest": "clef2\\.head"
+    },
+    {
+      "target": "clef2_head_gpu_test",
+      "ctest": "clef2\\.gpu\\.head"
+    }
   ],
   "licenses": [
     "LICENSE",
@@ -53,8 +115,17 @@
     "LICENSES/reax-engine.txt"
   ],
   "production_paths": {
-    "include": ["src/", "extension.*"],
-    "exclude": ["tests/", "docs/", "tools/", "cmake/clef2_tests.cmake", "cmake/tests_*.cmake"]
+    "include": [
+      "src/",
+      "extension.*"
+    ],
+    "exclude": [
+      "tests/",
+      "docs/",
+      "tools/",
+      "cmake/clef2_tests.cmake",
+      "cmake/tests_*.cmake"
+    ]
   },
   "docs": {
     "title": "Clef-2",
