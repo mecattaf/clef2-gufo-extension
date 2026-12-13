@@ -107,17 +107,17 @@ The capture is a heavy-memory CPU job for the GPU kit's CPU lane. Expected peak
 is about 42 GiB anonymous memory: the 38 GiB n-gram table, about 2 GiB of
 process and activations, and one offloaded module at a time. The float32
 fallback adds about 6 GiB. The 4-layer plumbing test peaked at 1.2 GiB
-anonymous memory. The job declares 52 GiB and caps the scope at 60 GiB; the
+anonymous memory. The job declares 44 GiB and caps the scope at 56 GiB; the
 headroom is page cache for the offloaded weights. Stage the payload, then launch it from the storage host in the
 background:
 
     W=/var/tmp/extension-tests; K=$W/gpu-kit
     rsync -a --exclude .git ./ compute-host:$W/clef2-reference/
     ssh compute-host cp $W/clef2-reference/tools/reference/clef2-ref.payload.sh $K/payloads/clef2-ref.sh
-    remote-exec compute-host --cwd $W -- systemd-run --user --scope -q -p MemoryMax=60G -p MemorySwapMax=0 -- \
+    remote-exec compute-host --cwd $W -- systemd-run --user --scope -q -p MemoryMax=56G -p MemorySwapMax=0 -- \
       runtime-test -- env LANE=cpu WAIT=3600 \
       CLEF2_MODEL_DIR=/opt/models/weights/gufoext-clef-2 \
-      bash --noprofile --norc $K/gpu_job.sh clef2-ref $K/payloads/clef2-ref.sh 3300 52
+      bash --noprofile --norc $K/gpu_job.sh clef2-ref $K/payloads/clef2-ref.sh 3300 44
 
 Exit 75 or 76: the lane was busy or memory was short; retry a few minutes later.
 The result is `$W/data/clef2-ref` (written as `clef2-ref.partial`, renamed on
