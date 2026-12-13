@@ -39,8 +39,14 @@
   ],
   "targets": {
     "gufo_clef2": {"requires": []},
-    "gufo_clef2_hip": {"requires": ["hip"]}
+    "gufo_clef2_hip": {"requires": ["hip"]},
+    "clef2_head_test": {"requires": ["linux", "testing"], "role": "test"},
+    "clef2_head_gpu_test": {"requires": ["hip", "linux", "testing"], "role": "test"}
   },
+  "tests": [
+    {"target": "clef2_head_test", "ctest": "clef2\\.head"},
+    {"target": "clef2_head_gpu_test", "ctest": "clef2\\.gpu\\.head"}
+  ],
   "licenses": [
     "LICENSE",
     "NOTICE",
