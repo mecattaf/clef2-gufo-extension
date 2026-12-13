@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <map>
 #include <set>
@@ -46,6 +47,93 @@ void ValueOrderChecks() {
     // Runtime head j reads key head j % 16; checkpoint head h reads h / 2.
     Check(q4[j] / 2 == j % 16, "runtime head " + std::to_string(j) + " keeps its key head");
   }
+}
+
+std::uint16_t Bf16At(const void* base, std::size_t i) {
+  std::uint16_t v = 0;
+  std::memcpy(&v, static_cast<const std::uint8_t*>(base) + 2 * i, 2);
+  return v;
+}
+
+float F32At(const void* base, std::size_t i) {
+  float v = 0;
+  std::memcpy(&v, static_cast<const std::uint8_t*>(base) + 4 * i, 4);
+  return v;
+}
+
+/// The weight source's BindTrunk against the release, without the routed
+/// gate/up conversion: every descriptor binds, the traits accept the
+/// weights, and the conversions (value-head order, norm fold, A) hold on
+/// sampled elements.
+void BindChecks(const std::filesystem::path& dir, const clef2::trunk::TextConfig& text,
+                const clef2::common::SafetensorsFiles& st) {
+  namespace tr = clef2::trunk;
+  tr::WeightSourceOptions options;
+  options.skip_routed_experts = true;
+  tr::Clef2WeightSource source(options);
+  std::string error;
+  if (!source.Open(dir.string(), "", &error)) {
+    Check(false, "weight source open: " + error);
+    return;
+  }
+  gufo::models::qwen4exp::ModelWeights w;
+  if (!source.BindTrunk(&w, &error)) {
+    Check(false, "BindTrunk: " + error);
+    return;
+  }
+  Check(w.layers.size() == text.num_layers, "layer count");
+  Check(w.output.format_state == tr::HeadCaptureState() && w.output.data == nullptr,
+        "the head carries only the capture state");
+  Check(gufo::models::qwen4_35b_a3b::Traits().AcceptsConfig(w.config, &error),
+        "traits reject the bound Config: " + error);
+  Check(gufo::models::qwen4_35b_a3b::Traits().AcceptsWeights(w, nullptr, &error),
+        "traits reject the bound weights: " + error);
+  Check(w.config.ple_layer == 1 && w.layers[1].ple_key.type == gufo::core::GgmlType::kQ8_0,
+        "PLE bound at layer 1");
+  // Value-head order, layer 0 (linear): runtime head j of in_proj_z is
+  // checkpoint head order[j]; the q|k rows of in_proj_qkv keep their place.
+  const auto order = tr::ValueHeadOrder(text.linear_k_heads, text.linear_v_heads);
+  const auto& z = st.Require(tr::Names::Layer(0, "linear_attn.in_proj_z.weight"));
+  const auto& qkv = st.Require(tr::Names::Layer(0, "linear_attn.in_proj_qkv.weight"));
+  const auto& l0 = w.layers[0];
+  const std::size_t hd = text.linear_value_head_dim;
+  const std::size_t cols = text.hidden;
+  bool reordered = l0.linear && l0.ssm_gate.type == gufo::core::GgmlType::kBF16;
+  for (std::size_t j = 0; j < order.size() && reordered; ++j) {
+    for (std::size_t c : {std::size_t{0}, cols / 2, cols - 1}) {
+      reordered = reordered && Bf16At(l0.ssm_gate.data, (j * hd + 3) * cols + c) ==
+                                   Bf16At(z.bytes.data(), (order[j] * hd + 3) * cols + c);
+      const std::size_t qk = 2ULL * text.KeyDim();
+      reordered = reordered &&
+                  Bf16At(l0.ssm_qkv.data, (qk + j * hd + 5) * cols + c) ==
+                      Bf16At(qkv.bytes.data(), (qk + order[j] * hd + 5) * cols + c) &&
+                  Bf16At(l0.ssm_qkv.data, (j * 7) * cols + c) ==
+                      Bf16At(qkv.bytes.data(), (j * 7) * cols + c);
+    }
+  }
+  Check(reordered, "DeltaNet value-head reorder (in_proj_z, in_proj_qkv)");
+  // A = -exp(A_log) in runtime order; (1 + w) folds; linear_attn.norm as stored.
+  const auto& a_log = st.Require(tr::Names::Layer(0, "linear_attn.A_log"));
+  bool a_ok = l0.ssm_a.type == gufo::core::GgmlType::kF32;
+  for (std::size_t j = 0; j < order.size() && a_ok; ++j) {
+    const float want = -std::exp(clef2::common::Bf16ToFloat(Bf16At(a_log.bytes.data(), order[j])));
+    a_ok = std::fabs(F32At(l0.ssm_a.data, j) - want) <= 1e-6F * std::fabs(want);
+  }
+  Check(a_ok, "A = -exp(A_log) in runtime head order");
+  const auto& qn = st.Require(tr::Names::Layer(3, "self_attn.q_norm.weight"));
+  Check(F32At(w.layers[3].attn_q_norm.data, 7) ==
+            1.0F + clef2::common::Bf16ToFloat(Bf16At(qn.bytes.data(), 7)),
+        "q_norm (1 + w) fold");
+  const auto& gn = st.Require(tr::Names::Layer(0, "linear_attn.norm.weight"));
+  Check(F32At(l0.ssm_norm.data, 9) == clef2::common::Bf16ToFloat(Bf16At(gn.bytes.data(), 9)),
+        "linear_attn.norm not folded");
+  Check(w.layers[0].ffn_gate_exps.experts == text.experts &&
+            w.layers[0].ffn_down_exps.type == gufo::core::GgmlType::kBF16 &&
+            w.layers[0].ffn_down_exps.experts == text.experts,
+        "routed expert descriptors");
+  std::printf("clef2.tensor_map: BindTrunk (routed gate/up skipped) bound %zu layers, %.2f GB host "
+              "conversions; traits accept the weights\n",
+              w.layers.size(), static_cast<double>(source.HostBytes()) / 1e9);
 }
 
 }  // namespace
@@ -156,6 +244,7 @@ int main() {
                   static_cast<unsigned long long>(rows),
                   static_cast<unsigned long long>(config->ple_rows));
     }
+    BindChecks(dir, text, st);
   } catch (const std::exception& e) {
     std::fprintf(stderr, "FAIL: %s\n", e.what());
     return 1;

@@ -535,10 +535,14 @@ struct Clef2WeightSource::Binder {
         Fail("clef2 binder: " + std::string(gate_up.name) + " is " + gate_up.Describe() +
              ", expected BF16");
       }
-      const std::size_t bytes = Q8Bytes(1ULL * t.experts * t.expert_ff, t.hidden);
-      auto* gate = Host(bytes);
-      auto* up = Host(bytes);
-      experts.push_back({&gate_up, gate, up});
+      std::uint8_t* gate = nullptr;
+      std::uint8_t* up = nullptr;
+      if (!src.options_.skip_routed_experts) {
+        const std::size_t bytes = Q8Bytes(1ULL * t.experts * t.expert_ff, t.hidden);
+        gate = Host(bytes);
+        up = Host(bytes);
+        experts.push_back({&gate_up, gate, up});
+      }
       l.ffn_gate_exps = HostRef(Name(std::string(gate_up.name) + "[gate]"), GgmlType::kQ8_0, gate,
                                 t.hidden, t.expert_ff, t.experts);
       l.ffn_up_exps = HostRef(Name(std::string(gate_up.name) + "[up]"), GgmlType::kQ8_0, up,

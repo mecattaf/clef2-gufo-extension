@@ -53,6 +53,10 @@ struct WeightSourceOptions {
   /// Keep the host-memory conversions after the upload (the CPU reference
   /// tool reads them); the device path frees them in UploadDone.
   bool keep_host_tensors{false};
+  /// Bind and check every tensor but leave the routed gate/up halves
+  /// unconverted (null data): CPU validation of the binding without the
+  /// 22.8 GB of Q8_0 rows. Weights bound this way cannot be uploaded.
+  bool skip_routed_experts{false};
 };
 
 class Clef2WeightSource final : public fx::WeightSource {

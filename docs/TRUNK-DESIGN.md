@@ -24,8 +24,16 @@ Each claim carries one label:
   - 1102 headers;
   - `EngineConfig` validated and accepted by the traits;
   - n-gram rows read through the engine's table.
-- Never run: anything on a GPU. Not run on the CPU, because it needs about
-  25 GB of host conversions: `BindTrunk`, `Upload`, `CaptureStages` and
+- [cpu-tested] `Clef2WeightSource::BindTrunk` against the full release,
+  with `skip_routed_experts` (`clef2.tensor_map`):
+  - all 40 layers bind, with 2.16 GB of host conversions;
+  - the qwen4_35b_a3b traits accept the Config and the weights;
+  - sampled elements confirm the DeltaNet value-head reorder, A = −exp(A_log),
+    the (1 + w) fold, and the unfolded `linear_attn.norm`.
+- Not run on the CPU: the routed gate/up Q8_0 conversion. It holds 22.8 GB,
+  which is over the CPU test's memory cap; `clef2.q8` covers the quantizer
+  itself.
+- Never run, because they need the GPU: `Upload`, `CaptureStages` and
   `Trunk::Run`.
 
 ## What `clef2::Trunk` does
