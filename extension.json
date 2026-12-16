@@ -2,7 +2,7 @@
   "schema": 1,
   "name": "clef2",
   "version": "0.1.1",
-  "api_version": ">= 0.3.110, < 0.3.111",
+  "api_version": ">= 0.3.111",
   "packages": [
     {
       "nix": "rocmPackages.hipblas"

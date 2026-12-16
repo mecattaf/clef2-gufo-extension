@@ -12,10 +12,12 @@ a 109-million-parameter joint schema head scores the options of every question a
 This is an independent port. It is not made, endorsed or supported by Cloudflare, the Qwen team or
 the Gufo project.
 
-> **0.1.1 requires Gufo extension API 0.3.110.** Use Gufo commit
-> `e7b6c36e4227e13cd8a37883b9be7eee1d4d118e` with HIP and hipBLAS. The
-> [Qwen4 engine bindings](docs/HEADERS.md) depend on two private declarations.
-> Check their signatures and rebuild before widening the supported range.
+> **This 0.1.1 candidate depends on a proposed Gufo header.** Build with
+> [the Gufo candidate](https://github.com/mecattaf/gufo/tree/d91c00ae729c62c8a00d3efc0d1f4a5663368c9b),
+> HIP and hipBLAS. The extension API floor of 0.3.111 reflects that build.
+> The [Qwen4 engine bindings](docs/HEADERS.md) use the SDK declarations.
+> Check for the header before installing on a later build because experimental
+> headers can change within an API series.
 >
 > **Earlier GPU results** come from 0.1.0 on Gufo 0.41.0 (gfx1151).
 > All 22 high-margin answers matched the reference. The mean probability

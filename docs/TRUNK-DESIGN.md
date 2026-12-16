@@ -48,7 +48,7 @@ Each claim carries one label:
   Cloudflare/clef-2 safetensors (BF16) to the engine's `ModelWeights`.
 - `CaptureStages` (src/trunk/stages.*): the default stages, except for the
   output head.
-- the Qwen4-35B-A3B `ModelTraits` that the host exports (src/trunk/host_decl.hpp).
+- the Qwen4-35B-A3B `ModelTraits` that the host exports (`<gufo/ext/families/qwen/models/qwen4_35b_a3b/traits.hpp>`).
 - the Qwen4-35B-A3B `Qwen4expOps` operator table that the host exports.
 
 `max_context` defaults to 16384. `Trunk::Run(ids)` calls `Session::Evaluate`
@@ -299,17 +299,8 @@ Everything the trunk includes from Gufo:
 - Through src/common: `<gufo/ext/safetensors.hpp>`, `<gufo/ext/json.hpp>`,
   `<gufo/ext/gguf_reader.hpp>` (GgufMappedRegion).
 - `<hip/hip_runtime.h>` (stages.cpp and trunk.cpp only; HIP target).
-- src/trunk/host_decl.hpp declares two host symbols whose declarations Gufo
-  ships only in private headers:
-  - `gufo::models::qwen4_35b_a3b::Traits()`
-    (src/models/qwen4_35b_a3b/traits.hpp);
-  - `gufo::models::qwen4_35b_a3b::rocm::Ops()`
-    (src/models/qwen4_35b_a3b/kernels/rocm/model_ops.hpp:10).
-
-  They are defined in the libraries the host exports to an extension that
-  depends on `qwen4_35b_a3b` (`gufo::qwen4_35b_a3b`,
-  `gufo::qwen4_35b_a3b_hip`). If an SDK build stops exporting them, the
-  fallback is the plan's: vendor the two definitions.
+- `<gufo/ext/families/qwen/models/qwen4_35b_a3b/traits.hpp>` declares the model traits and,
+  for HIP builds, the operator table. See [SDK headers](HEADERS.md).
 
 ## Layout facts read from the Hugging Face reference, and the assumptions left
 

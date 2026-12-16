@@ -12,12 +12,12 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <gufo/ext/families/qwen/models/qwen4_35b_a3b/traits.hpp>
 #include <map>
 #include <set>
 #include <string>
 
 #include "common/safetensors_files.hpp"
-#include "trunk/host_decl.hpp"
 #include "trunk/tensor_map.hpp"
 #include "trunk/weight_source.hpp"
 
