@@ -588,7 +588,7 @@ bool Clef2WeightSource::Open(const std::string& model_path, const std::string& m
                              std::string* error) {
   if (!mtp_path.empty()) {
     if (error != nullptr) {
-      *error = "clef2: the trunk runs without its MTP block in 0.1.0";
+      *error = "clef2: the trunk runs without its MTP block";
     }
     return false;
   }
@@ -681,7 +681,7 @@ bool Clef2WeightSource::BindTrunk(qm::ModelWeights* weights, std::string* error)
 
 bool Clef2WeightSource::BindMtp(const qm::Config&, qm::MtpWeights*, std::string* error) {
   if (error != nullptr) {
-    *error = "clef2: the MTP block is not loaded in 0.1.0";
+    *error = "clef2: the MTP block is not loaded";
   }
   return false;
 }
@@ -816,7 +816,7 @@ std::uint32_t Clef2WeightSource::NativeContextLength(const std::string& model_pa
 
 std::string Clef2WeightSource::VisionPath(const std::string& model_path) const {
   // The projector sidecar search starts inside the release directory and
-  // finds none: the vision tower is not loaded in 0.1.0.
+  // finds none: the vision tower is not loaded.
   return (std::filesystem::path(model_path) / "config.json").string();
 }
 

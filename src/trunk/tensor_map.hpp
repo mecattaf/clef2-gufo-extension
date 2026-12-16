@@ -85,7 +85,7 @@ enum class Role : std::uint8_t {
   kBound,      ///< bound to an engine descriptor (possibly transformed)
   kNgramPart,  ///< one part of the PLE n-gram table (read from disk per token)
   kNgramMeta,  ///< PLE hash constants, read into the engine Config
-  kSkipped,    ///< deliberately not loaded in 0.1.0 (vision tower, MTP block)
+  kSkipped,    ///< deliberately not loaded (vision tower, MTP block)
 };
 
 [[nodiscard]] std::string_view RoleName(Role role) noexcept;
@@ -102,7 +102,7 @@ struct Entry {
   std::string transform;  ///< what the binder does to it
 };
 
-/// Name prefixes skipped as whole subtrees (not loaded in 0.1.0).
+/// Name prefixes skipped as whole subtrees (not loaded).
 inline constexpr std::string_view kSkippedPrefixes[] = {"model.visual.", "mtp."};
 
 /// The trunk tensor names, one function per name so the binder and the map

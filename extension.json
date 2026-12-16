@@ -1,8 +1,13 @@
 {
   "schema": 1,
   "name": "clef2",
-  "version": "0.1.0",
-  "api_version": ">= 0.3.76",
+  "version": "0.1.1",
+  "api_version": ">= 0.3.110, < 0.3.111",
+  "packages": [
+    {
+      "nix": "rocmPackages.hipblas"
+    }
+  ],
   "entry": "clef2_register",
   "registration_target": "gufo_clef2",
   "depends": [

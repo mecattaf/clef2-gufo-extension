@@ -38,6 +38,6 @@ bool ParseRequestValue(const Value& root, Request* out, std::string* error);
 bool Truthy(const Value& value);
 
 inline constexpr const char* kMediaUnsupported =
-    "image and video input are not supported in clef2 0.1.0";
+    "image and video input are not supported in clef2";
 
 }  // namespace clef2

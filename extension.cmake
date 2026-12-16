@@ -38,7 +38,7 @@ endif()
 if(NOT _clef2_probe_found)
   message(FATAL_ERROR "clef2: this Gufo SDK does not provide "
     "gufo/ext/families/qwen/models/flash_next/stages.hpp. Clef-2 needs a Gufo "
-    "release (API >= 0.3.76) that exports the qwen4 shared-engine headers to extensions.")
+    "build (API 0.3.110) that exports the qwen4 shared-engine headers to extensions.")
 endif()
 
 set(CLEF2_PROTOCOL_SOURCES "")

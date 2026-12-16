@@ -12,10 +12,15 @@ a 109-million-parameter joint schema head scores the options of every question a
 This is an independent port. It is not made, endorsed or supported by Cloudflare, the Qwen team or
 the Gufo project.
 
-> **Status.** Version 0.1.0, run on the device (Strix Halo, gfx1151, Gufo 0.41.0, extension API 0.3.76). On the
-> 8 reference requests: same tokens and spans as the official encoder, the native head equal to the official head
-> to 2.4e-6, the same answer on all 22 questions with a clear reference margin, mean probability difference 0.014.
-> What was measured and what was not is in [docs/QUALITY.md](docs/QUALITY.md). Text only.
+> **0.1.1 requires Gufo extension API 0.3.110.** Use Gufo commit
+> `e7b6c36e4227e13cd8a37883b9be7eee1d4d118e` with HIP and hipBLAS. The
+> [Qwen4 engine bindings](docs/HEADERS.md) depend on two private declarations.
+> Check their signatures and rebuild before widening the supported range.
+>
+> **Earlier GPU results** come from 0.1.0 on Gufo 0.41.0 (gfx1151).
+> All 22 high-margin answers matched the reference. The mean probability
+> difference was 0.014. The maximum was 0.125, above the 0.05 limit.
+> See [the measurements](docs/QUALITY.md). GPU parity on 0.1.1 is unverified.
 
 ## Weights
 
@@ -23,7 +28,9 @@ The official release files (`Cloudflare/clef-2`, revision `0fe0dd34811ce7402715d
 Apache-2.0) are used as published; nothing is re-hosted or converted on disk. At load, the trunk's
 routed-expert and mixer matrices are quantized to Q8_0 and the dense projections to F16 by the Gufo
 engine; the n-gram embedding table stays BF16 on disk and is read row by row; the joint head runs in
-float32. The pinned file list and SHA-256 sums are in `models.lock.json`.
+float32. The pinned [weight licence](https://huggingface.co/Cloudflare/clef-2/blob/0fe0dd34811ce7402715d7f37ea48ae3147394df/LICENSE)
+has CRLF line endings and fills the Apache 2.0 appendix copyright field with
+`2026 Alibaba Cloud`. The pinned file list and SHA-256 sums are in `models.lock.json`.
 
 ## Install
 
