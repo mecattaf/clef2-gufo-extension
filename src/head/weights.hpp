@@ -60,7 +60,7 @@ struct Weights {
   float prior_logit_scale{0}, joint_logit_scale{0}, residual_gate{0};
 };
 
-// Reads model_dir/joint_head_config.json and joint_head.safetensors. Every tensor
+// Reads BF16 release weights or the prepared Q8 head widened to F32. Every tensor
 // name, dtype and shape is checked against the config; a missing, unexpected or
 // misshapen tensor is an error. Returns null and sets *error on failure.
 std::unique_ptr<Weights> LoadWeights(const std::string& model_dir, std::string* error);

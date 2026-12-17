@@ -38,7 +38,8 @@ int main(int argc, char** argv) {
     dir = env != nullptr ? env : "";
   }
   if (dir.empty() ||
-      !std::filesystem::is_regular_file(std::filesystem::path(dir) / "model-00001-of-00033.safetensors")) {
+      (!std::filesystem::is_regular_file(std::filesystem::path(dir) / "model-00001-of-00033.safetensors") &&
+       !std::filesystem::is_regular_file(std::filesystem::path(dir) / "clef2-q8.gguf"))) {
     std::cout << "clef2.gpu.smoke: no release shards in '" << dir << "'; skipped\n";
     return 77;
   }

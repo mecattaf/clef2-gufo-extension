@@ -12,7 +12,7 @@ a 109-million-parameter joint schema head scores the options of every question a
 This is an independent port. It is not made, endorsed or supported by Cloudflare, the Qwen team or
 the Gufo project.
 
-> **0.1.2 requires Gufo extension API 0.3.111.** Use Gufo commit
+> **0.2.0 requires Gufo extension API 0.3.111.** Use Gufo commit
 > `1669d55ce5bafff8d06dbdddb46647b247c36bf8` with HIP and hipBLAS. The
 > [Qwen4 engine bindings](docs/HEADERS.md) depend on two private declarations.
 > Check their signatures and rebuild before widening the supported range.
@@ -20,22 +20,26 @@ the Gufo project.
 > **Earlier GPU results** come from 0.1.0 on Gufo 0.41.0 (gfx1151).
 > All 22 high-margin answers matched the reference. The mean probability
 > difference was 0.014. The maximum was 0.125, above the 0.05 limit.
-> See [the measurements](docs/QUALITY.md). See the [0.1.2 release](https://github.com/mecattaf/clef2-gufo-extension/releases/tag/v0.1.2) for the API 0.3.111 rerun.
+> See [the measurements](docs/QUALITY.md). The [Q8 build](docs/Q8.md) uses the same quality checks.
 
 ## Weights
 
-The official release files (`Cloudflare/clef-2`, revision `0fe0dd34811ce7402715d7f37ea48ae3147394df`,
-Apache-2.0) are used as published; nothing is re-hosted or converted on disk. At load, the trunk's
+The default path uses the official release files (`Cloudflare/clef-2`, revision `0fe0dd34811ce7402715d7f37ea48ae3147394df`,
+Apache-2.0) as published. At load, the trunk's
 routed-expert and mixer matrices are quantized to Q8_0 and the dense projections to F16 by the Gufo
 engine; the n-gram embedding table stays BF16 on disk and is read row by row; the joint head runs in
 float32. The pinned [weight licence](https://huggingface.co/Cloudflare/clef-2/blob/0fe0dd34811ce7402715d7f37ea48ae3147394df/LICENSE)
 has CRLF line endings and fills the Apache 2.0 appendix copyright field with
 `2026 Alibaba Cloud`. The pinned file list and SHA-256 sums are in `models.lock.json`.
 
+For a smaller download, follow the [Q8_0 instructions](docs/Q8.md). This option
+uses a 49.12 GB GGUF and the original tokenizer. It needs one preparation step.
+The two weight formats have separate quality measurements.
+
 ## Install
 
 ```sh
-gufo extension install https://github.com/mecattaf/clef2-gufo-extension@<commit> --yes
+gufo extension install https://github.com/mecattaf/clef2-gufo-extension@v0.2.0 --yes
 gufo model install clef-2
 ```
 
@@ -49,7 +53,7 @@ gufo decide --model <model-directory> --request request.json
 gufo serve decision --model <model-directory> --served-model-name clef-2 --served-model-name Cloudflare/clef-2
 ```
 
-`<model-directory>` is the directory `gufo model install` reports for `clef-2`. The server answers a
+`<model-directory>` is the directory `gufo model install` reports for `clef-2` or the prepared Q8 directory. The server answers a
 request whose `model` is one of its served names: the official request body says `Cloudflare/clef-2`,
 so serve that name too (the option is repeatable), or send `"model": "clef-2"`. Options:
 `--clef2-context N` (longest prompt in tokens, default 16384, the official limit) and

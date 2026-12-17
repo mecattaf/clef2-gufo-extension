@@ -98,6 +98,10 @@ class Reader {
     const auto& t = files_.Require(name);
     const std::size_t n = static_cast<std::size_t>(t.Elements());
     std::vector<float> out(n);
+    if (t.dtype == gufo::safetensors::Dtype::kF32) {
+      std::memcpy(out.data(), t.bytes.data(), n * sizeof(float));
+      return out;
+    }
     const auto* p = reinterpret_cast<const std::uint8_t*>(t.bytes.data());
     for (std::size_t i = 0; i < n; ++i) {
       const std::uint16_t bits = static_cast<std::uint16_t>(p[2 * i] | (p[2 * i + 1] << 8));
@@ -145,6 +149,8 @@ std::unique_ptr<Weights> LoadWeights(const std::string& model_dir, std::string* 
     }
 
     common::SafetensorsFiles files(dir, {"joint_head.safetensors"});
+    const bool q8 = std::filesystem::is_regular_file(dir / "clef2-q8.gguf");
+    const auto dtype = q8 ? gufo::safetensors::Dtype::kF32 : gufo::safetensors::Dtype::kBF16;
     const auto expected = ExpectedTensors(c);
     std::set<std::string> want;
     std::vector<std::string> bad;
@@ -153,8 +159,8 @@ std::unique_ptr<Weights> LoadWeights(const std::string& model_dir, std::string* 
       const auto* t = files.Find(e.name);
       if (t == nullptr) {
         bad.push_back("missing " + e.name);
-      } else if (t->dtype != gufo::safetensors::Dtype::kBF16) {
-        bad.push_back(e.name + " is " + t->Describe() + ", expected BF16");
+      } else if (t->dtype != dtype) {
+        bad.push_back(e.name + " is " + t->Describe() + (q8 ? ", expected F32" : ", expected BF16"));
       } else if (!std::equal(t->shape.begin(), t->shape.end(), e.shape.begin(), e.shape.end())) {
         bad.push_back(e.name + " is " + t->Describe() + ", expected a different shape");
       }

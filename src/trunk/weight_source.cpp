@@ -581,7 +581,8 @@ bool Clef2WeightSource::Probe(const std::string& model_path) const {
   std::error_code ec;
   const std::filesystem::path dir(model_path);
   return std::filesystem::is_regular_file(dir / "config.json", ec) &&
-         std::filesystem::is_regular_file(dir / "model.safetensors.index.json", ec);
+         (std::filesystem::is_regular_file(dir / "model.safetensors.index.json", ec) ||
+          std::filesystem::is_regular_file(dir / "clef2-q8.gguf", ec));
 }
 
 bool Clef2WeightSource::Open(const std::string& model_path, const std::string& mtp_path,
@@ -596,6 +597,14 @@ bool Clef2WeightSource::Open(const std::string& model_path, const std::string& m
     dir_ = model_path;
     text_ = TextConfig::FromJson(common::ReadJsonFile(dir_ / "config.json", 1U << 20));
     map_ = TensorMap::Build(text_);
+    const auto path = dir_ / "clef2-q8.gguf";
+    if (std::filesystem::is_regular_file(path)) {
+      if (std::filesystem::exists(dir_ / "model.safetensors.index.json")) {
+        Fail("clef2: separate the Q8 and original weights into different directories");
+      }
+      gguf_ = fx::CreateGgufWeightSource("Clef-2");
+      return gguf_->Open(path.string(), {}, error);
+    }
     files_.emplace(common::SafetensorsFiles::FromIndex(dir_));
     regions_ = files_->MappedRegions();
   } catch (const std::exception& e) {
@@ -609,6 +618,26 @@ bool Clef2WeightSource::Open(const std::string& model_path, const std::string& m
 
 bool Clef2WeightSource::BindTrunk(qm::ModelWeights* weights, std::string* error) {
   try {
+    if (gguf_) {
+      if (!gguf_->BindTrunk(weights, error)) return false;
+      const auto& c = weights->config;
+      q8_head_ = weights->output;
+      if (c.hidden_size != 2048 || c.vocab_size != 248320 || c.ple_layer != 1 ||
+          c.num_layers != 40 || c.nextn_layers != 0 || q8_head_.type != GgmlType::kQ8_0 ||
+          q8_head_.data == nullptr || q8_head_.name != "output.weight" ||
+          weights->ple_table.type != GgmlType::kIQ4_NL) {
+        Fail("clef2: expected the prepared ggml-org Clef-2 Q8_0 trunk");
+      }
+      // The decoder captures hidden states. Only lexical scoring needs the
+      // actual vocabulary projection, and it reads selected rows on the CPU.
+      weights->output = {};
+      weights->output.type = GgmlType::kI32;
+      weights->output.cols = q8_head_.cols;
+      weights->output.rows = q8_head_.rows;
+      weights->output.name = q8_head_.name;
+      weights->output.format_state = HeadCaptureState();
+      return true;
+    }
     auto config = EngineConfig(text_, &*files_, error);
     if (!config) {
       return false;
@@ -704,6 +733,7 @@ std::unique_ptr<qm::NgramTable> Clef2WeightSource::Ngram(const qm::ModelWeights&
     }
     return nullptr;
   };
+  if (gguf_) return gguf_->Ngram(weights, error);
   const qm::Config& c = weights.config;
   if (c.ple_layer < 0) {
     return fail("no PLE layer");
@@ -774,11 +804,13 @@ std::uint64_t Clef2WeightSource::TakeNgramReadFailures() noexcept {
   return ngram_ != nullptr ? ngram_->failures.exchange(0) : 0;
 }
 
-std::span<const ::gufo::core::GgufMappedRegion> Clef2WeightSource::Regions(bool) const {
+std::span<const ::gufo::core::GgufMappedRegion> Clef2WeightSource::Regions(bool mtp) const {
+  if (gguf_) return gguf_->Regions(mtp);
   return regions_;
 }
 
 void Clef2WeightSource::UploadDone(bool measuring) {
+  if (gguf_) gguf_->UploadDone(measuring);
   if (!measuring && !options_.keep_host_tensors) {
     host_.clear();
     host_bytes_ = 0;
@@ -822,6 +854,28 @@ std::string Clef2WeightSource::VisionPath(const std::string& model_path) const {
 
 bool Clef2WeightSource::HeadRows(std::span<const std::int32_t> token_ids,
                                  std::vector<float>* rows, std::string* error) const {
+  if (gguf_ && q8_head_.data != nullptr) {
+    const auto width = q8_head_.cols;
+    rows->resize(token_ids.size() * width);
+    const auto* base = static_cast<const std::uint8_t*>(q8_head_.data);
+    for (std::size_t i = 0; i < token_ids.size(); ++i) {
+      const auto id = token_ids[i];
+      if (id < 0 || static_cast<std::uint64_t>(id) >= q8_head_.rows) {
+        if (error) *error = "clef2: token id out of range";
+        return false;
+      }
+      const auto* block = base + id * q8_head_.RowBytes();
+      for (std::size_t col = 0; col < width; col += kQ8Block, block += kQ8BlockBytes) {
+        _Float16 scale;
+        std::memcpy(&scale, block, sizeof(scale));
+        for (std::size_t j = 0; j < kQ8Block; ++j) {
+          (*rows)[i * width + col + j] =
+              static_cast<float>(scale) * static_cast<std::int8_t>(block[2 + j]);
+        }
+      }
+    }
+    return true;
+  }
   if (!files_) {
     if (error != nullptr) *error = "clef2: weight source not open";
     return false;

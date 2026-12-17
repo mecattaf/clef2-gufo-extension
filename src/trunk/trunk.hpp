@@ -12,7 +12,7 @@ namespace clef2 {
 class Trunk {
  public:
   virtual ~Trunk() = default;
-  // Loads the official files from model_dir. On failure returns null and sets *error.
+  // Loads an original or prepared Q8 directory. On failure returns null and sets *error.
   static std::unique_ptr<Trunk> Load(const std::string& model_dir,
                                      std::uint32_t max_context, std::string* error);
   // Runs the prompt; afterwards hidden() holds the final-normed rows.

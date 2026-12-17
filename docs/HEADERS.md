@@ -34,7 +34,7 @@ signature breaks the link, not the behaviour silently.
 `gufo/ext/gguf_reader.hpp`, `gufo/ext/platform/mapped_file.hpp`, `gufo/ext/platform/prefault.hpp`, and the
 generated `gufo/ext/generated/clef2_constants.hpp`; plus ROCm's `hip/hip_runtime.h` and `hipblas/hipblas.h`.
 
-## Compatibility of 0.1.2
+## Compatibility of 0.2.0
 
 The manifest selects API 0.3.111 only. The declarations in
 `src/trunk/host_decl.hpp` match `traits.hpp` and `kernels/rocm/model_ops.hpp`

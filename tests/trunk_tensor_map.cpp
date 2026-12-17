@@ -163,6 +163,24 @@ int main() {
         std::printf("clef2.tensor_map: config.json geometry accepted by the qwen4_35b_a3b traits\n");
       }
     }
+    if (std::filesystem::is_regular_file(dir / "clef2-q8.gguf")) {
+      std::string error;
+      tr::Clef2WeightSource source;
+      tr::qm::ModelWeights w;
+      if (!source.Open(dir.string(), {}, &error) || !source.BindTrunk(&w, &error)) {
+        std::fprintf(stderr, "FAIL: Q8 binding: %s\n", error.c_str());
+        return 1;
+      }
+      Check(w.output.format_state == tr::HeadCaptureState(), "missing Q8 capture state");
+      Check(w.ple_table.rows >= w.config.ple_rows, "short Q8 n-gram table");
+      std::vector<float> rows;
+      const std::int32_t ids[] = {0, 248319};
+      Check(source.HeadRows(ids, &rows, &error) && rows.size() == 4096, "Q8 output rows");
+      const std::int32_t bad[] = {-1, 248320};
+      for (auto id : bad)
+        Check(!source.HeadRows({&id, 1}, &rows, &error), "accepted out-of-range Q8 token");
+      return failures ? 1 : 0;
+    }
     const auto index =
         clef2::common::ReadJsonFile(dir / "model.safetensors.index.json", 64U << 20);
     const auto* weight_map = index.find("weight_map");

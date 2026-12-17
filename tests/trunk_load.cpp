@@ -29,8 +29,8 @@ int main(int argc, char** argv) {
     const char* env = std::getenv("CLEF2_MODEL_DIR");
     dir = env != nullptr ? env : "";
   }
-  if (dir.empty() || !std::filesystem::is_regular_file(std::filesystem::path(dir) /
-                                                       "model-00001-of-00033.safetensors")) {
+  if (dir.empty() || (!std::filesystem::is_regular_file(std::filesystem::path(dir) / "model-00001-of-00033.safetensors") &&
+       !std::filesystem::is_regular_file(std::filesystem::path(dir) / "clef2-q8.gguf"))) {
     std::printf("clef2.trunk_load: no release shards in '%s'; skipped\n", dir.c_str());
     return 77;
   }

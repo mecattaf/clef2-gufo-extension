@@ -70,9 +70,11 @@ std::vector<clef2::QuestionSpans> RecordQuestions(const gufo::json::Value& recor
 // Goldens of the clef2-goldens package: tests/fixtures/head/<id>.safetensors holds hidden F32 [T][2048],
 // lexical.NN F32 [options][2048] and logits.NN F32 [options] for question NN (record order), made by
 // the official JointSchemaHead; the spans and types come from tokens.json for the same id.
-Golden LoadGolden(const fs::path& fixtures, const gufo::json::Value& record) {
+Golden LoadGolden(const fs::path& fixtures, const gufo::json::Value& record, bool q8) {
   const std::string id = record.member_str("id");
   clef2::common::SafetensorsFiles files(fixtures / "head", {id + ".safetensors"});
+  const clef2::common::SafetensorsFiles expected(fixtures / (q8 ? "head-q8" : "head"),
+                                               {id + ".safetensors"});
   Golden g;
   g.id = id;
   g.questions = RecordQuestions(record);
@@ -81,10 +83,10 @@ Golden LoadGolden(const fs::path& fixtures, const gufo::json::Value& record) {
   Expect(g.tokens == record.member_size("token_count"), id + ": hidden rows equal token_count");
   g.hidden = Copy<float>(hidden);
   for (std::size_t q = 0; q < g.questions.size(); ++q) {
-    char suffix[8];
+    char suffix[24];
     std::snprintf(suffix, sizeof suffix, ".%02zu", q);
     const auto lexical = Copy<float>(files.Require(std::string("lexical") + suffix));
-    const auto logits = Copy<float>(files.Require(std::string("logits") + suffix));
+    const auto logits = Copy<float>(expected.Require(std::string("logits") + suffix));
     Expect(logits.size() == g.questions[q].options.size(), id + ": logits per option");
     g.lexical.insert(g.lexical.end(), lexical.begin(), lexical.end());
     g.logits.insert(g.logits.end(), logits.begin(), logits.end());
@@ -123,7 +125,8 @@ int main() {
     const auto records = GoldenRecords(fs::path(fixtures));
     Expect(records.size() >= 3, "at least three head goldens");
     for (const auto& record : records) {
-      const Golden g = LoadGolden(fs::path(fixtures), record);
+      const Golden g = LoadGolden(fs::path(fixtures), record,
+                                  fs::is_regular_file(fs::path(model) / "clef2-q8.gguf"));
       const std::string id = g.id;
       float* device_hidden = nullptr;
       if (hipMalloc(reinterpret_cast<void**>(&device_hidden), g.hidden.size() * sizeof(float)) != hipSuccess ||

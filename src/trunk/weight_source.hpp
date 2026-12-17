@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 // Owner: clef2-trunk. The host qwen4exp engine's WeightSource over the
-// official Cloudflare/clef-2 safetensors (BF16), without re-hosted weights.
+// official Cloudflare/clef-2 safetensors (BF16) or the prepared Q8_0 GGUF.
+// The latter delegates the trunk and IQ4_NL n-grams to Gufo. Both paths
+// capture hidden rows and gather only the lexical vocabulary rows needed.
 //
 // Experimental surface (docs/HEADERS.md): <gufo/ext/families/qwen/models/
 // flash_next/{weight_source,config,weights,ngram}.hpp>, which forward to the
-// shared qwen4exp engine of Gufo v0.41.0.
+// shared qwen4exp engine. See docs/Q8.md for the Q8_0 input.
 //
 // What it binds (docs/TRUNK-DESIGN.md has the per-name table):
 // - most matrices as mapped BF16 regions of the release files; the host's
@@ -82,7 +84,7 @@ class Clef2WeightSource final : public fx::WeightSource {
   [[nodiscard]] std::string VisionPath(const std::string& model_path) const override;
 
   /// lm_head rows of `token_ids` as F32 [n][hidden], read from the mapped
-  /// release file (BF16, exact widening).
+  /// release file (BF16) or dequantized from the prepared GGUF (Q8_0).
   bool HeadRows(std::span<const std::int32_t> token_ids, std::vector<float>* rows,
                 std::string* error) const;
   /// Rows the n-gram decoder failed to read since the last call (a failed
@@ -100,6 +102,8 @@ class Clef2WeightSource final : public fx::WeightSource {
   WeightSourceOptions options_;
   std::filesystem::path dir_;
   std::optional<common::SafetensorsFiles> files_;
+  std::unique_ptr<fx::WeightSource> gguf_;
+  qm::TensorRef q8_head_;
   std::vector<::gufo::core::GgufMappedRegion> regions_;
   TextConfig text_;
   std::optional<TensorMap> map_;

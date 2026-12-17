@@ -17,6 +17,7 @@ Environment: CLEF2_HEAD_DIR (official head file set; see common.py) and CLEF2_MO
 from __future__ import annotations
 
 import argparse
+from functools import lru_cache
 import json
 import os
 import sys
@@ -30,7 +31,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import FIXTURES, HEAD_DIR, load_json, load_official  # noqa: E402
 
 
+@lru_cache(maxsize=1)
+def q8_output(path: Path):
+    import gguf
+    reader = gguf.GGUFReader(path)
+    return next(t for t in reader.tensors if t.name == "output.weight")
+
+
 def lm_head_rows(release: Path, token_ids: list[int]) -> torch.Tensor:
+    if (release / "clef2-q8.gguf").is_file():
+        import gguf
+        t = q8_output(release / "clef2-q8.gguf")
+        return torch.from_numpy(gguf.dequantize(t.data[token_ids], t.tensor_type))
     index = json.loads((release / "model.safetensors.index.json").read_text())
     shard = release / index["weight_map"]["lm_head.weight"]
     with safe_open(str(shard), framework="pt") as f:
@@ -46,7 +58,8 @@ def main() -> int:
     ap.add_argument("--release", type=Path, default=Path(os.environ.get("CLEF2_MODEL_DIR", "")))
     ap.add_argument("--threshold", type=float, default=2e-3)
     args = ap.parse_args()
-    if not (args.release / "model.safetensors.index.json").is_file():
+    q8 = (args.release / "clef2-q8.gguf").is_file()
+    if not q8 and not (args.release / "model.safetensors.index.json").is_file():
         print("head_on_dump: --release (or CLEF2_MODEL_DIR) must hold model.safetensors.index.json", file=sys.stderr)
         return 2
 
@@ -54,7 +67,7 @@ def main() -> int:
     jsm, _ = load_official()
     cfg = json.loads((HEAD_DIR / "joint_head_config.json").read_text())
     head = jsm.JointSchemaHead(**cfg)
-    head.load_state_dict(load_file(str(HEAD_DIR / "joint_head.safetensors")), strict=True)
+    head.load_state_dict(load_file(str((args.release if q8 else HEAD_DIR) / "joint_head.safetensors")), strict=True)
     head = head.to(dtype=torch.float32).eval()
     hidden_size = cfg["hidden_size"]
 
@@ -82,9 +95,13 @@ def main() -> int:
         with torch.inference_mode():
             ref = head(hidden.unsqueeze(0), compact, torch.ones(1, len(ids), dtype=torch.long), [record], rows)[0]
         device = json.loads((directory / "logits.json").read_text())["questions"]
+        if len(device) != len(ref) or not device:
+            raise ValueError(f"{rid}: missing or extra questions")
         diffs = []
         for q, r in zip(device, ref):
             d = torch.tensor(q["logits"], dtype=torch.float32)
+            if d.shape != r.shape or not torch.isfinite(d).all() or not torch.isfinite(r).all():
+                raise ValueError(f"{rid}: invalid logits")
             diffs.append(float((d - r.float()).abs().max()))
         req_max = max(diffs) if diffs else 0.0
         worst = max(worst, req_max)

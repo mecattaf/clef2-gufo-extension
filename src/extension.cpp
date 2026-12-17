@@ -30,13 +30,19 @@ bool ProbeReleaseRoot(std::string_view model_root) {
 }
 bool ResolveReleaseRoot(std::string_view model_root, std::string* error) {
   if (!ProbeReleaseRoot(model_root)) {
-    if (error) *error = "not an official Clef-2 directory (config.json model_type qwen4_moe, "
+    if (error) *error = "not a Clef-2 directory (config.json model_type qwen4_moe, "
                         "joint_head_config.json, joint_head.safetensors)";
     return false;
   }
   const std::filesystem::path root{std::string(model_root)};
   std::error_code ec;
-  for (const char* name : {"model.safetensors.index.json", "tiktoken.model", "tokenizer_config.json"}) {
+  const bool q8 = std::filesystem::is_regular_file(root / "clef2-q8.gguf", ec);
+  const bool indexed = std::filesystem::is_regular_file(root / "model.safetensors.index.json", ec);
+  if (q8 == indexed) {
+    if (error) *error = "expected exactly one of clef2-q8.gguf or model.safetensors.index.json";
+    return false;
+  }
+  for (const char* name : {"tiktoken.model", "tokenizer_config.json"}) {
     if (!std::filesystem::is_regular_file(root / name, ec)) {
       if (error) *error = std::string("missing ") + name;
       return false;

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import struct
+from pathlib import Path
 import sys
 
 import torch
@@ -38,19 +39,21 @@ def main() -> None:
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     out = out_dir(sys.argv)
-    base = out if "--out" in sys.argv else FIXTURES
+    q8 = Path(sys.argv[sys.argv.index("--q8") + 1]) if "--q8" in sys.argv else None
+    base = out if "--out" in sys.argv and not q8 else FIXTURES
     jsm, _ = load_official()
     from safetensors.torch import load_file
 
     cfg = json.loads((HEAD_DIR / "joint_head_config.json").read_text())
     head = jsm.JointSchemaHead(**cfg)
-    head.load_state_dict(load_file(str(HEAD_DIR / "joint_head.safetensors")), strict=True)
+    head.load_state_dict(load_file(str((q8 or HEAD_DIR) / "joint_head.safetensors")), strict=True)
     head = head.to(dtype=torch.float32).eval()
 
-    dump_json(out / "head-tensors.json", {
-        "config": cfg,
-        "tensors": tensor_contract(),
-    })
+    if not q8:
+        dump_json(out / "head-tensors.json", {
+            "config": cfg,
+            "tensors": tensor_contract(),
+        })
 
     tokens = {r["id"]: r for r in load_json(base / "tokens.json")["records"]}
     hidden_size = cfg["hidden_size"]
@@ -83,7 +86,13 @@ def main() -> None:
             lexical = torch.stack([rows[compact[0, s:e]].mean(dim=0) for (s, e) in q.option_spans])
             tensors[f"lexical.{qi:02d}"] = lexical.contiguous()
             tensors[f"logits.{qi:02d}"] = lg.detach().float().contiguous()
-        path = out / "head" / f"{rid}.safetensors"
+        if q8:
+            existing = load_file(str(FIXTURES / "head" / f"{rid}.safetensors"))
+            for key, value in tensors.items():
+                if not key.startswith("logits.") and not torch.equal(value, existing[key]):
+                    raise ValueError(f"{rid}: {key} differs from the original test input")
+            tensors = {k: v for k, v in tensors.items() if k.startswith("logits.")}
+        path = out / ("head-q8" if q8 else "head") / f"{rid}.safetensors"
         path.parent.mkdir(parents=True, exist_ok=True)
         save_file(tensors, str(path), metadata={"info": json.dumps({"record": rid, "seed": SEED, "tokens": T}, sort_keys=True)})
         print("wrote", path, path.stat().st_size, "bytes")

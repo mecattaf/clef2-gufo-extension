@@ -144,6 +144,26 @@ void Reads() {
 void Release(const std::filesystem::path& dir) {
   namespace tr = clef2::trunk;
   const auto text = tr::TextConfig::FromJson(clef2::common::ReadJsonFile(dir / "config.json", 1U << 20));
+  if (std::filesystem::is_regular_file(dir / "clef2-q8.gguf")) {
+    tr::Clef2WeightSource source;
+    tr::qm::ModelWeights w;
+    std::string error;
+    if (!source.Open(dir.string(), {}, &error) || !source.BindTrunk(&w, &error)) {
+      Check(false, "Q8 binding: " + error);
+      return;
+    }
+    auto table = source.Ngram(w, &error);
+    Check(table != nullptr, "Q8 n-gram table: " + error);
+    if (!table) return;
+    const auto dim = w.config.ple_head_dim;
+    const std::uint32_t rows[] = {0, static_cast<std::uint32_t>(w.config.ple_rows - 1), 0};
+    std::vector<float> output(3 * dim);
+    Check(table->Read(rows, output), "IQ4_NL boundary row reads");
+    for (float v : output) Check(std::isfinite(v), "non-finite IQ4_NL value");
+    for (std::size_t i = 0; i < dim; ++i)
+      Check(output[i] == output[2 * dim + i], "non-identical duplicate IQ4_NL row");
+    return;
+  }
   const auto index = clef2::common::ReadJsonFile(dir / "model.safetensors.index.json", 64U << 20);
   for (const auto& [name, file] : index.find("weight_map")->members()) {
     if (!std::filesystem::is_regular_file(dir / file.str())) {
