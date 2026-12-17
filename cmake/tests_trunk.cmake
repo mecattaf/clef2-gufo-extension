@@ -26,10 +26,8 @@ clef2_add_ctest(clef2.ngram_extent clef2_trunk_ngram_extent_test LABELS "clef2;c
 # GPU smoke tool for the hardware round (label gpu: never run by the CPU ctest
 # selection). Linking it is also the link check of gufo_clef2_hip, a static
 # library: it resolves the host's qwen4_35b_a3b Traits() and rocm::Ops().
-if(TARGET gufo_clef2_hip)
-  clef2_add_test_target(clef2_trunk_load_test
-    SOURCES tests/trunk_load.cpp
-    LINK gufo_clef2_hip gufo_clef2 gufo::qwen_family gufo::qwen4_35b_a3b gufo::qwen4_35b_a3b_hip
-      gufo_ext_runtime gufo_ext_core gufo_ext_hip roc::hipblas hip::host Threads::Threads)
-  clef2_add_ctest(clef2.trunk_load clef2_trunk_load_test LABELS "clef2;gpu;trunk" GPU)
-endif()
+clef2_add_test_target(clef2_trunk_load_test
+  SOURCES tests/trunk_load.cpp
+  LINK gufo_clef2_hip gufo_clef2 gufo::qwen_family gufo::qwen4_35b_a3b gufo::qwen4_35b_a3b_hip
+    gufo_ext_runtime gufo_ext_core gufo_ext_hip roc::hipblas hip::host Threads::Threads)
+clef2_add_ctest(clef2.trunk_load clef2_trunk_load_test LABELS "clef2;gpu;trunk" GPU)

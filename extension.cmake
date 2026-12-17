@@ -9,7 +9,7 @@
 #                                  CLEF2_TRUNK_HIP_KERNELS
 #   cmake/tests_<area>.cmake       test targets of that area (included by clef2_tests.cmake)
 
-# The trunk binds to the experimental flash_next headers of the Gufo SDK.
+# The trunk binds to the experimental Qwen family headers of the Gufo SDK.
 if(NOT EXISTS "${GUFO_EXTENSION_BUILD_ROOT}/extension.json")
   message(FATAL_ERROR "clef2: GUFO_EXTENSION_BUILD_ROOT does not hold extension.json")
 endif()
@@ -21,24 +21,23 @@ if(TARGET gufo_ext_runtime)
     list(APPEND _clef2_probe_dirs ${_clef2_rt_dirs})
   endif()
 endif()
+if(DEFINED PROJECT_SOURCE_DIR)
+  list(APPEND _clef2_probe_dirs "${PROJECT_SOURCE_DIR}/include")
+endif()
+if(DEFINED GUFO_SDK_ROOT)
+  list(APPEND _clef2_probe_dirs "${GUFO_SDK_ROOT}/include")
+endif()
 foreach(_clef2_dir IN LISTS _clef2_probe_dirs CMAKE_INCLUDE_PATH GUFO_SDK_INCLUDE_DIRS GUFO_INCLUDE_DIRS
                          GUFO_SDK_DIR)
-  if(EXISTS "${_clef2_dir}/gufo/ext/families/qwen/models/flash_next/stages.hpp")
+  if(EXISTS "${_clef2_dir}/gufo/ext/families/qwen/models/flash_next/stages.hpp" AND
+     EXISTS "${_clef2_dir}/gufo/ext/families/qwen/models/qwen4_35b_a3b/traits.hpp")
     set(_clef2_probe_found TRUE)
+    break()
   endif()
 endforeach()
-if(NOT _clef2_probe_found AND DEFINED PROJECT_SOURCE_DIR AND
-   EXISTS "${PROJECT_SOURCE_DIR}/include/gufo/ext/families/qwen/models/flash_next/stages.hpp")
-  set(_clef2_probe_found TRUE)
-endif()
-if(NOT _clef2_probe_found AND DEFINED GUFO_SDK_ROOT AND
-   EXISTS "${GUFO_SDK_ROOT}/include/gufo/ext/families/qwen/models/flash_next/stages.hpp")
-  set(_clef2_probe_found TRUE)
-endif()
 if(NOT _clef2_probe_found)
-  message(FATAL_ERROR "clef2: this Gufo SDK does not provide "
-    "gufo/ext/families/qwen/models/flash_next/stages.hpp. Clef-2 needs a Gufo "
-    "build (API 0.3.111) that exports the qwen4 shared-engine headers to extensions.")
+  message(FATAL_ERROR "clef2: Gufo API 0.3.113 must export both flash_next/stages.hpp "
+    "and qwen4_35b_a3b/traits.hpp under gufo/ext/families/qwen/models/.")
 endif()
 
 set(CLEF2_PROTOCOL_SOURCES "")

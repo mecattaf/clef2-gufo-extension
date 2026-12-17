@@ -12,10 +12,10 @@ a 109-million-parameter joint schema head scores the options of every question a
 This is an independent port. It is not made, endorsed or supported by Cloudflare, the Qwen team or
 the Gufo project.
 
-> **0.2.0 requires Gufo extension API 0.3.111.** Use Gufo commit
-> `1669d55ce5bafff8d06dbdddb46647b247c36bf8` with HIP and hipBLAS. The
-> [Qwen4 engine bindings](docs/HEADERS.md) depend on two private declarations.
-> Check their signatures and rebuild before widening the supported range.
+> **0.2.1 requires Gufo extension API 0.3.113.** Use Gufo commit
+> `4b866ba6c57a04895e23dd10a449fb7618edc2fb` with HIP and hipBLAS.
+> The [Qwen4 engine bindings](docs/HEADERS.md) now use Gufo's experimental
+> family header. For API 0.3.111 use [0.2.0](https://github.com/mecattaf/clef2-gufo-extension/tree/v0.2.0).
 >
 > **Earlier GPU results** come from 0.1.0 on Gufo 0.41.0 (gfx1151).
 > All 22 high-margin answers matched the reference. The mean probability
@@ -39,7 +39,7 @@ The two weight formats have separate quality measurements.
 ## Install
 
 ```sh
-gufo extension install https://github.com/mecattaf/clef2-gufo-extension@v0.2.0 --yes
+gufo extension install https://github.com/mecattaf/clef2-gufo-extension@v0.2.1 --yes
 gufo model install clef-2
 ```
 

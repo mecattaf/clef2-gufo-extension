@@ -2,7 +2,7 @@
 // Owner: clef2-trunk. clef2::Trunk on the host's shared qwen4exp engine (HIP).
 //
 // Load: the official release through Clef2WeightSource, the Qwen4-35B-A3B
-// traits and operator table the host exports (host_decl.hpp), and
+// traits and operator table the host exports via the Qwen family header, and
 // CaptureStages. Run: one Session::Evaluate per input id (a decode pass of
 // one row; without a drafter every pass reaches the output head on exactly
 // one row, engine.cpp:301-306), then the captured hidden row is copied into
@@ -12,9 +12,9 @@
 #include <hip/hip_runtime.h>
 
 #include <gufo/ext/families/qwen/models/flash_next/model.hpp>
+#include <gufo/ext/families/qwen/models/qwen4_35b_a3b/traits.hpp>
 #include <utility>
 
-#include "trunk/host_decl.hpp"
 #include "trunk/stages.hpp"
 #include "trunk/weight_source.hpp"
 

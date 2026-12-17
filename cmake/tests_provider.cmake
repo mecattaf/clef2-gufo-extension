@@ -1,9 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Owner: clef2-provider. Test targets and ctest entries of this area (see clef2_tests.cmake for the helpers).
-# GPU only; never run in the coding round. Both executables need the HIP provider library.
-if(NOT TARGET gufo_clef2_hip)
-  return()
-endif()
+# Gufo checks all declared targets, including disabled ones. The manifest's
+# hip requirement gates both executables and clef2_add_ctest skips absent targets.
 set(_clef2_provider_libs gufo_clef2_hip gufo_clef2 gufo::qwen_family gufo::qwen4_35b_a3b
   gufo::qwen4_35b_a3b_hip gufo_ext_runtime gufo_ext_core gufo_ext_hip roc::hipblas hip::host Threads::Threads)
 
