@@ -12,15 +12,15 @@ a 109-million-parameter joint schema head scores the options of every question a
 This is an independent port. It is not made, endorsed or supported by Cloudflare, the Qwen team or
 the Gufo project.
 
-> **0.1.1 requires Gufo extension API 0.3.110.** Use Gufo commit
-> `e7b6c36e4227e13cd8a37883b9be7eee1d4d118e` with HIP and hipBLAS. The
+> **0.1.2 requires Gufo extension API 0.3.111.** Use Gufo commit
+> `1669d55ce5bafff8d06dbdddb46647b247c36bf8` with HIP and hipBLAS. The
 > [Qwen4 engine bindings](docs/HEADERS.md) depend on two private declarations.
 > Check their signatures and rebuild before widening the supported range.
 >
 > **Earlier GPU results** come from 0.1.0 on Gufo 0.41.0 (gfx1151).
 > All 22 high-margin answers matched the reference. The mean probability
 > difference was 0.014. The maximum was 0.125, above the 0.05 limit.
-> See [the measurements](docs/QUALITY.md). GPU parity on 0.1.1 is unverified.
+> See [the measurements](docs/QUALITY.md). See the [0.1.2 release](https://github.com/mecattaf/clef2-gufo-extension/releases/tag/v0.1.2) for the API 0.3.111 rerun.
 
 ## Weights
 

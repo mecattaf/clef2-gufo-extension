@@ -34,11 +34,11 @@ signature breaks the link, not the behaviour silently.
 `gufo/ext/gguf_reader.hpp`, `gufo/ext/platform/mapped_file.hpp`, `gufo/ext/platform/prefault.hpp`, and the
 generated `gufo/ext/generated/clef2_constants.hpp`; plus ROCm's `hip/hip_runtime.h` and `hipblas/hipblas.h`.
 
-## Compatibility of 0.1.1
+## Compatibility of 0.1.2
 
-The manifest selects API 0.3.110 only. The declarations in
+The manifest selects API 0.3.111 only. The declarations in
 `src/trunk/host_decl.hpp` match `traits.hpp` and `kernels/rocm/model_ops.hpp`
-under `src/models/qwen4_35b_a3b` at Gufo `e7b6c36e`. Link success alone cannot
+under `src/models/qwen4_35b_a3b` at Gufo `1669d55c`. Link success alone cannot
 verify C++ return types. Compare the declarations before changing either bound.
 
 Gufo supplies hipBLAS as the CMake target `roc::hipblas`. Its Nix package
