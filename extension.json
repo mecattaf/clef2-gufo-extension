@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "clef2",
-  "version": "0.2.1",
-  "api_version": ">= 0.3.113, < 0.3.114",
+  "version": "0.2.2",
+  "api_version": ">= 0.3.113",
   "packages": [
     {
       "nix": "rocmPackages.hipblas"

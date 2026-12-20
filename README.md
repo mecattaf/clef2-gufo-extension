@@ -12,7 +12,8 @@ a 109-million-parameter joint schema head scores the options of every question a
 This is an independent port. It is not made, endorsed or supported by Cloudflare, the Qwen team or
 the Gufo project.
 
-> **0.2.1 requires Gufo extension API 0.3.113.** Use Gufo commit
+> **0.2.2 declares Gufo extension API 0.3.113 or later.** Later 0.3 Gufo revisions
+> accept it. It was last built and tested on Gufo commit
 > `4b866ba6c57a04895e23dd10a449fb7618edc2fb` with HIP and hipBLAS.
 > The [Qwen4 engine bindings](docs/HEADERS.md) now use Gufo's experimental
 > family header. For API 0.3.111 use [0.2.0](https://github.com/mecattaf/clef2-gufo-extension/tree/v0.2.0).
@@ -39,7 +40,7 @@ The two weight formats have separate quality measurements.
 ## Install
 
 ```sh
-gufo extension install https://github.com/mecattaf/clef2-gufo-extension@v0.2.1 --yes
+gufo extension install https://github.com/mecattaf/clef2-gufo-extension@v0.2.2 --yes
 gufo model install clef-2
 ```
 

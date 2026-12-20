@@ -27,11 +27,13 @@ when it checks the assignments to `qwen4exp::ModelOptions`.
 `gufo/ext/gguf_reader.hpp`, `gufo/ext/platform/mapped_file.hpp`, `gufo/ext/platform/prefault.hpp`, and the
 generated `gufo/ext/generated/clef2_constants.hpp`; plus ROCm's `hip/hip_runtime.h` and `hipblas/hipblas.h`.
 
-## Compatibility of 0.2.1
+## Compatibility of 0.2.2
 
-The manifest selects API 0.3.113 only (Gufo `4b866ba6`). The Qwen family
-headers are experimental. Rebuild and test both the CPU tensor map and
-the HIP provider before widening the supported range.
+The manifest declares API 0.3.113 or later, so later 0.3 Gufo revisions
+accept it. The last build and tests ran on Gufo `4b866ba6`. The Qwen family
+headers are experimental and Gufo may change them. If a later revision breaks
+the build, a later release fixes it. Rebuild and test both the CPU tensor map
+and the HIP provider on a new Gufo revision.
 
 Gufo supplies hipBLAS as the CMake target `roc::hipblas`. Its Nix package
 uses `rocmPackages.hipblas`. The SDK does not require a separate hipBLAS
